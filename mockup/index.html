@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Styling — FAIMS Designer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="chrome">
+      <div class="chrome-brand">
+        <span class="chrome-mark" aria-hidden="true"></span>
+        <span>Designer</span>
+        <span class="poc">mockup</span>
+      </div>
+      <nav class="tabs" aria-label="Designer sections">
+        <button type="button" class="tab" disabled>Design</button>
+        <button type="button" class="tab" disabled>Fields</button>
+        <button type="button" class="tab is-active">Styling</button>
+        <button type="button" class="tab" disabled>Logic</button>
+      </nav>
+      <div class="chrome-trail" id="breadcrumb"></div>
+    </div>
+    <div id="finder" class="finder" aria-label="Style browser"></div>
+    <div id="modal" class="modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <p id="modal-body"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-modal="cancel">Cancel</button>
+          <button type="button" class="btn btn-danger" data-modal="ok">Confirm</button>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
