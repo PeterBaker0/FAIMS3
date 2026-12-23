@@ -4,7 +4,7 @@
  */
 
 import {getFieldLabel} from '@/lib/conditionUtils';
-import {fieldIdsForViewset} from '@faims3/data-model';
+import {fieldIdsForViewset, isWidgetField} from '@faims3/data-model';
 import type {FieldType} from '../../state/initial';
 import type {
   FieldSearchEntry,
@@ -122,11 +122,12 @@ export const applyFieldFilters = (
   allFields: Record<string, FieldType>,
   filters?: FieldSearchFilters
 ): string[] => {
-  if (!filters) return fieldIds;
-
   return fieldIds.filter(fieldId => {
     const field = allFields[fieldId];
     if (!field) return false;
+    // Widgets hold no value to compare, including when no other filters are passed.
+    if (isWidgetField(field)) return false;
+    if (!filters) return true;
 
     if (filters.excludeFieldIds?.includes(fieldId)) return false;
     if (filters.excludeSectionFieldIds?.includes(fieldId)) return false;

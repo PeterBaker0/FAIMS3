@@ -5,6 +5,12 @@
  * Used by the field chooser and `fieldAdded` reducer via {@link getFieldSpec}.
  */
 
+import {WIDGET_TYPE_RETURNED} from '@faims3/data-model';
+import {
+  buildWidgetParameters,
+  listWidgets,
+  widgetRegistryKey,
+} from '@faims3/forms';
 import {CategoryKey} from './field-categories';
 import {FieldType} from './state/initial';
 
@@ -628,22 +634,48 @@ const fields: {[key: string]: Omit<FieldType, 'exportName'>} = {
   },
 };
 
-/** All registered field type keys (chooser + factory). */
+/** Build a designer template for a registered widget. */
+const widgetFieldTemplate = (
+  widget: ReturnType<typeof listWidgets>[number]
+): Omit<FieldType, 'exportName'> => ({
+  'component-namespace': widget.namespace,
+  'component-name': widget.name,
+  'type-returned': WIDGET_TYPE_RETURNED,
+  'component-parameters': buildWidgetParameters({
+    widget,
+    name: `${widget.name}-field`,
+    label: widget.displayName,
+  }) as FieldType['component-parameters'],
+  initialValue: null,
+  humanReadableName: widget.displayName,
+  humanReadableDescription: widget.description,
+  category: CategoryKey.DISPLAY,
+  showInChooser: true,
+  order: widget.order ?? 100,
+});
+
+/** All registered field type keys (chooser + factory), including widgets. */
 export const getFieldNames = () => {
-  return Object.keys(fields);
+  return [
+    ...Object.keys(fields),
+    ...listWidgets().map(widget => widgetRegistryKey(widget)),
+  ];
 };
 
 /**
  * Deep-clone the default {@link FieldType} for a template key.
  *
- * @param fieldType - Key in the `fields` map (e.g. `FAIMSTextField`).
+ * @param fieldType - Key in the `fields` map (e.g. `TextField`) or a widget
+ *   key (`namespace::name`).
  * @returns Clone of the template; invalid keys produce a clone of `undefined` (callers should validate).
  */
 export const getFieldSpec = (fieldType: string): FieldType => {
-  const spec = JSON.parse(JSON.stringify(fields[fieldType])) as Omit<
-    FieldType,
-    'exportName'
-  >;
+  const widget = listWidgets().find(
+    candidate => widgetRegistryKey(candidate) === fieldType
+  );
+  const spec = JSON.parse(
+    JSON.stringify(widget ? widgetFieldTemplate(widget) : fields[fieldType])
+  ) as Omit<FieldType, 'exportName'>;
   return {
     ...spec,
     exportName: spec['component-parameters'].name,

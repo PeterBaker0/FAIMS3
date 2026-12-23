@@ -46,7 +46,8 @@ import {
   validateExpressionVocab,
   type VocabLookupEntry,
 } from '@faims3/data-model';
-import {getFieldVocabFromRegistry} from '@faims3/forms';
+import {getFieldVocabFromRegistry, getWidget} from '@faims3/forms';
+import {isWidgetField} from '@faims3/data-model';
 import {createContext, useContext, useMemo} from 'react';
 import {getFieldLabel, isBooleanCondition} from '@/lib/conditionUtils';
 import {
@@ -314,6 +315,39 @@ export const createFormValidationContext = (
     for (const option of getFieldChoiceOptions(field)) {
       if (option.condition) {
         errors.push(...validateCondition(option.condition, allFields));
+      }
+    }
+
+    if (isWidgetField(field)) {
+      const widget = getWidget({
+        namespace: field['component-namespace'],
+        name: componentName,
+      });
+      if (widget) {
+        const config = params.config ?? widget.defaultConfig;
+        const parsed = widget.configSchema.safeParse(config);
+        if (!parsed.success) {
+          errors.push(
+            parsed.error.issues[0]?.message ??
+              'This widget is not configured correctly.'
+          );
+        }
+        for (const setting of widget.settings) {
+          if (setting.kind !== 'form-multi-select') continue;
+          const source = (parsed.success ? parsed.data : config) as Record<
+            string,
+            unknown
+          >;
+          const selected = source[setting.key];
+          if (!Array.isArray(selected)) continue;
+          for (const formId of selected) {
+            if (typeof formId === 'string' && !(formId in viewsets)) {
+              errors.push(
+                `The form "${formId}" selected for ${setting.label} no longer exists.`
+              );
+            }
+          }
+        }
       }
     }
 

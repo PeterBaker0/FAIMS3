@@ -30,6 +30,7 @@ import {
 import {compileComputedExpressionForForm} from './parentForms';
 import {fieldIdsForViewset} from './formScan';
 import {attachComputedOrder} from './computedOrder';
+import {isWidgetField} from './widgets';
 
 /**
  * Retrieves a viewset from the UI specification by its ID
@@ -370,6 +371,8 @@ export type FieldSummary = {
   viewsetId: string;
   uncertainty?: string;
   isSpatial?: boolean;
+  /** True when the field is a read-only widget (`type-returned` is `faims-widget::None`). */
+  isWidget?: boolean;
 };
 
 /**
@@ -429,11 +432,36 @@ export const getNotebookFieldTypes = ({
         isSpatial: SPATIAL_FIELDS.some(f => f === componentName),
         annotation,
         uncertainty,
+        isWidget: isWidgetField(fieldInfo),
       });
     });
   });
   return fields;
 };
+
+/**
+ * Field summaries that should appear as CSV / GIS columns.
+ *
+ * Widgets hold no stored value, so they are omitted unless annotation or
+ * uncertainty is enabled. Older RichText fields can have notes saved against
+ * them, and those columns must stay after the DisplayText migration.
+ *
+ * @param uiSpecification UI Specification (decoded)
+ * @param viewID View ID
+ */
+export const getExportableFieldTypes = ({
+  uiSpecification,
+  viewID,
+}: {
+  uiSpecification: UiSpecModel;
+  viewID: string;
+}): FieldSummary[] =>
+  getNotebookFieldTypes({uiSpecification, viewID}).filter(field => {
+    if (!field.isWidget) {
+      return true;
+    }
+    return Boolean(field.annotation) || Boolean(field.uncertainty);
+  });
 
 /**
  * Builds a mapping of viewset IDs to their respective field summaries

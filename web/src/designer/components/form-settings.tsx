@@ -9,6 +9,7 @@
  *
  * @param {string} viewSetId - ID of the viewset being configured
  */
+import {isWidgetField} from '@faims3/data-model';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InfoIcon from '@mui/icons-material/Info';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -124,7 +125,7 @@ export const FormSettingsContent = ({viewSetId}: {viewSetId: string}) => {
   const fieldOptions = viewSetFields
     .map(fieldId => {
       const field = fields[fieldId];
-      return field
+      return field && !isWidgetField(field)
         ? {
             label: field['component-parameters'].label || fieldId,
             value: fieldId,

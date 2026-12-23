@@ -3,7 +3,7 @@ import {
   DatabaseInterface,
   DataDocument,
   FieldSummary,
-  getNotebookFieldTypes,
+  getExportableFieldTypes,
   HydratedDataRecord,
   notebookRecordIterator,
   ProjectID,
@@ -176,7 +176,7 @@ export const appendAllCSVsToArchive = async ({
 
   for (const viewId of viewIds) {
     const viewLabel = uiSpecification.viewsets[viewId].label ?? viewId;
-    const fields = getNotebookFieldTypes({uiSpecification, viewID: viewId});
+    const fields = getExportableFieldTypes({uiSpecification, viewID: viewId});
     const dataHeaderInfo = getHeaderInfoFromUiSpecification({fields});
 
     // Generate unique filename
@@ -376,7 +376,7 @@ export const appendCSVToArchive = async ({
   const uiSpecification = await getCompiledUiSpecModel(projectId);
 
   // Get field information
-  const fields = getNotebookFieldTypes({uiSpecification, viewID});
+  const fields = getExportableFieldTypes({uiSpecification, viewID});
   const dataHeaderInfo = getHeaderInfoFromUiSpecification({fields});
 
   // Create a PassThrough stream that archiver will consume
@@ -510,7 +510,7 @@ export const streamNotebookRecordsAsCSV = async (
   });
 
   // Get information about the fields
-  const fields = getNotebookFieldTypes({uiSpecification, viewID});
+  const fields = getExportableFieldTypes({uiSpecification, viewID});
 
   // Extrapolate from the fields, the final set of CSV column headings
   const dataHeaderInfo = getHeaderInfoFromUiSpecification({fields});

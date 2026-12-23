@@ -100,6 +100,18 @@ describe('resolveFieldIdsInScope', () => {
 });
 
 describe('applyFieldFilters', () => {
+  test('omits widgets even when no filters are passed', () => {
+    const widget = textField('Intro', 'intro', {
+      'component-namespace': 'faims-widget',
+      'component-name': 'DisplayText',
+      'type-returned': 'faims-widget::None',
+    });
+    const fields = {...allFields, intro: widget};
+    expect(applyFieldFilters(['field-a', 'intro'], fields)).toEqual([
+      'field-a',
+    ]);
+  });
+
   test('filters by required and component name', () => {
     const numericField = textField('Num', 'num-field', {
       'component-name': 'NumberField',

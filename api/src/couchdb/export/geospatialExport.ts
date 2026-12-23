@@ -22,6 +22,7 @@ import {
   ProjectDataObject,
   ProjectID,
   buildViewsetFieldSummaries,
+  getExportableFieldTypes,
   notebookRecordIterator,
   UpdatedTimeFilter,
 } from '@faims3/data-model';
@@ -102,6 +103,16 @@ async function initSpatialExportContext(
   const dataDb = await getDataDb(projectId);
   const uiSpecification = await getCompiledUiSpecModel(projectId);
   const viewFieldsMap = buildViewsetFieldSummaries({uiSpecification});
+  for (const viewsetID of Object.keys(viewFieldsMap)) {
+    const exportable = new Set(
+      getExportableFieldTypes({uiSpecification, viewID: viewsetID}).map(
+        field => field.name
+      )
+    );
+    viewFieldsMap[viewsetID] = viewFieldsMap[viewsetID].filter(field =>
+      exportable.has(field.name)
+    );
+  }
 
   const hasSpatialFields = Object.keys(viewFieldsMap).some(viewsetID =>
     viewFieldsMap[viewsetID].some(fSummary => fSummary.isSpatial)

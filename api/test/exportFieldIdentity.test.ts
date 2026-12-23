@@ -7,8 +7,11 @@ import type archiver from 'archiver';
 import {describe, expect, it} from 'vitest';
 import {
   extraExportColumnNames,
+  getExportableFieldTypes,
   type FieldSummary,
   type HydratedDataRecord,
+  type UiSpecModel,
+  WIDGET_TYPE_RETURNED,
 } from '@faims3/data-model';
 import {
   generateFilenameForAttachment,
@@ -533,5 +536,58 @@ describe('rewriteFileFieldsForJsonExport (GIS JSON dump)', () => {
       {attachment_id: 'att-1', filename: 'photo.jpg'},
     ]);
     expect(data[TEXT_STORAGE_ID]).toBe('flint flake');
+  });
+
+  it('omits widget CSV columns unless annotation or uncertainty is enabled', () => {
+    const uiSpecification = {
+      fields: {
+        'site-name': {
+          exportName: 'Site-Name',
+          'component-namespace': 'faims-custom',
+          'component-name': 'TextField',
+          'type-returned': 'faims-core::String',
+          'component-parameters': {name: 'site-name', label: 'Site name'},
+        },
+        intro: {
+          exportName: 'Intro',
+          'component-namespace': 'faims-widget',
+          'component-name': 'DisplayText',
+          'type-returned': WIDGET_TYPE_RETURNED,
+          'component-parameters': {name: 'intro', label: 'Intro'},
+        },
+      },
+      views: {'section-1': {fields: ['site-name', 'intro'], label: 'Section'}},
+      viewsets: {survey: {views: ['section-1'], label: 'Survey'}},
+      visible_types: ['survey'],
+    } as UiSpecModel;
+
+    expect(
+      getHeaderInfoFromUiSpecification({
+        fields: getExportableFieldTypes({uiSpecification, viewID: 'survey'}),
+      })
+    ).toEqual(['Site-Name']);
+
+    const withNotes = {
+      ...uiSpecification,
+      fields: {
+        ...uiSpecification.fields,
+        intro: {
+          ...uiSpecification.fields.intro,
+          meta: {
+            annotation: {include: true, label: 'Notes'},
+            uncertainty: {include: false, label: 'Uncertain'},
+          },
+        },
+      },
+    } as UiSpecModel;
+
+    expect(
+      getHeaderInfoFromUiSpecification({
+        fields: getExportableFieldTypes({
+          uiSpecification: withNotes,
+          viewID: 'survey',
+        }),
+      })
+    ).toEqual(['Site-Name', 'Intro', 'Intro_notes']);
   });
 });

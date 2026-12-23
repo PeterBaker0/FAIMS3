@@ -63,6 +63,7 @@ import {
 import DebouncedTextField from './debounced-text-field';
 import {keyframes} from '@emotion/react';
 import {renderFieldEditor} from '../features/design/field-editor-registry';
+import {getWidget} from '@faims3/forms';
 import {useFormValidationContext} from '../features/fields/shared/validateField';
 import {designerFieldSelector} from '../features/navigation/designerElementIds';
 import {selectCustomMetadata} from '../store/selectors';
@@ -201,8 +202,14 @@ const FieldEditorComponent = ({
     MultiSelect: 'Select multiple',
     Select: 'Select single',
   };
+  const widget = getWidget({
+    namespace: field['component-namespace'],
+    name: fieldComponent,
+  });
   const fieldComponentDisplayName =
-    fieldComponentLabelMap[fieldComponent] || fieldComponent;
+    widget?.displayName ||
+    fieldComponentLabelMap[fieldComponent] ||
+    fieldComponent;
 
   const [deleteWarningOpen, setDeleteWarningOpen] = useState(false);
   const [recordDataWarningOpen, setRecordDataWarningOpen] = useState(false);
@@ -1341,7 +1348,12 @@ const FieldEditorComponent = ({
               <Grid size={12}>
                 {renderFieldEditor({
                   fieldComponent,
-                  context: {fieldName, viewId, viewSetId},
+                  context: {
+                    fieldName,
+                    viewId,
+                    viewSetId,
+                    namespace: field['component-namespace'],
+                  },
                 })}
               </Grid>
             </Grid>

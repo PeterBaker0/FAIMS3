@@ -25,12 +25,15 @@ import {TextFieldEditor} from '../../components/Fields/TextFieldEditor';
 import {ComputedFieldEditor} from '@/designer/components/Fields/ComputedFieldEditor';
 import {ParentFieldDisplayEditor} from '../../components/Fields/ParentFieldDisplayEditor';
 import {FileUploaderFieldEditor} from '@/designer/components/Fields/FileUploaderFieldEditor';
+import {WidgetFieldEditor} from '../../components/Fields/WidgetFieldEditor';
+import {getWidget} from '@faims3/forms';
 
 /** Identifiers passed into type-specific editors (e.g. HRID / related record context). */
 export type FieldEditorRenderContext = {
   fieldName: string;
   viewId: string;
   viewSetId: string;
+  namespace?: string;
 };
 
 /** Factory that renders the inspector panel for one field type. */
@@ -134,6 +137,12 @@ export const renderFieldEditor = ({
   fieldComponent: string;
   context: FieldEditorRenderContext;
 }) => {
+  if (
+    context.namespace &&
+    getWidget({namespace: context.namespace, name: fieldComponent})
+  ) {
+    return <WidgetFieldEditor fieldName={context.fieldName} />;
+  }
   const renderer = getFieldEditorRenderer(fieldComponent);
   if (!renderer) {
     return <BaseFieldEditor fieldName={context.fieldName} />;

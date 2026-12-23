@@ -366,4 +366,20 @@ describe('getFieldErrors and createFormValidationContext', () => {
       childCtx.getFieldErrors('f_pfd_bad')
     );
   });
+
+  it('reports invalid widget config', () => {
+    const widget = getFieldSpec('faims-widget::DisplayText');
+    widget['component-parameters'].name = 'f_intro';
+    widget['component-parameters'].config = {content: 12};
+    const errors = getFieldErrors({
+      fieldName: 'f_intro',
+      field: widget,
+      allFields: {f_intro: widget},
+      views: {section: {label: 'Section', fields: ['f_intro']}},
+      viewsets: {form: {label: 'Form', views: ['section']}},
+      viewsetId: 'form',
+      customMetadata: {},
+    });
+    expect(errors.length).toBeGreaterThan(0);
+  });
 });
