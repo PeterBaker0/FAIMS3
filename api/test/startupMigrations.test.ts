@@ -71,7 +71,7 @@ describe('runStartupMigrations', () => {
     writeNotebookSchemaMarker.mockReset();
     writeNotebookSchemaMarker.mockResolvedValue({
       written: true,
-      schemaVersion: '1.0.1',
+      schemaVersion: '1.1.0',
     });
     withStartupMigrationLock.mockImplementation(async options => {
       await options.run();
@@ -255,7 +255,7 @@ describe('runManualMigration', () => {
     writeNotebookSchemaMarker.mockReset();
     writeNotebookSchemaMarker.mockResolvedValue({
       written: true,
-      schemaVersion: '1.0.1',
+      schemaVersion: '1.1.0',
     });
     getMigrationDbStore.mockReturnValue(migrationsDb);
     initialiseAndMigrateDBs.mockResolvedValue(undefined);

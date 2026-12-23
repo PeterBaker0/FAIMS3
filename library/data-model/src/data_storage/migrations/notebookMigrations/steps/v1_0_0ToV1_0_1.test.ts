@@ -101,8 +101,8 @@ describe('1.0.0 → 1.0.1 exportName stamp', () => {
   });
 });
 
-describe('legacy notebooks reach 1.0.1', () => {
-  it('collapses a schema 1.0 notebook through both hops', () => {
+describe('legacy notebooks reach the current version', () => {
+  it('collapses a schema 1.0 notebook through every hop', () => {
     const {changed, migrated, applied} = migrateNotebook(sampleNotebook);
     expect(changed).toBe(true);
     expect(migrated.uiSpec.schemaVersion).toBe(
@@ -111,6 +111,7 @@ describe('legacy notebooks reach 1.0.1', () => {
     expect(applied.map(a => `${a.from}→${a.to}`)).toEqual([
       `${NOTEBOOK_SCHEMA_LEGACY}→1.0.0`,
       '1.0.0→1.0.1',
+      '1.0.1→1.1.0',
     ]);
     for (const [id, field] of Object.entries(migrated.uiSpec.fields)) {
       expect(field.exportName.length).toBeGreaterThan(0);

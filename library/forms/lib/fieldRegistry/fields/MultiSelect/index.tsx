@@ -47,7 +47,7 @@ import {ListWrapper} from '../../../rendering/fields/view/wrappers/PrimitiveWrap
 import {schemaWithAbsent} from '../../../validationModule/readableErrors';
 import {FieldInfo} from '../../types';
 import {ChoiceElementPropsSchema, ChoiceOption} from '../choiceFieldParams';
-import {contentToSanitizedHtml} from '../RichText/DomPurifier';
+import {contentToSanitizedHtml} from '../../../components/richText/DomPurifier';
 import {
   otherOptionPositionAmongVisible,
   visibleChoiceOptions,

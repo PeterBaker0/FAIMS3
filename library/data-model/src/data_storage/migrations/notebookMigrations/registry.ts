@@ -35,6 +35,7 @@
 import type {NotebookSchemaSemver} from '../../../uiSpecification/schemaVersion';
 import {migrateLegacyToV1, validateV1} from './steps/legacyToV1';
 import {migrateV1_0_0ToV1_0_1, validateV1_0_1} from './steps/v1_0_0ToV1_0_1';
+import {migrateV1_0_1ToV1_1_0, validateV1_1_0} from './steps/v1_0_1ToV1_1_0';
 import {
   NOTEBOOK_SCHEMA_LEGACY,
   type NotebookSchemaMigrationDetails,
@@ -49,7 +50,7 @@ import {
  * `condition` on a choice option) do not require a bump: older apps ignore
  * unknown option keys and keep showing every option.
  */
-export const CURRENT_NOTEBOOK_UI_SCHEMA_VERSION: NotebookSchemaSemver = '1.0.1';
+export const CURRENT_NOTEBOOK_UI_SCHEMA_VERSION: NotebookSchemaSemver = '1.1.0';
 
 /** Alias of {@link CURRENT_NOTEBOOK_UI_SCHEMA_VERSION} in harness terminology. */
 export const NOTEBOOK_UI_SCHEMA_TARGET_VERSION =
@@ -72,5 +73,13 @@ export const NOTEBOOK_UI_SCHEMA_MIGRATIONS: NotebookSchemaMigrationDetails[] = [
       'Require exportName on every field (stamped from the fields key when missing)',
     migrationFunction: migrateV1_0_0ToV1_0_1,
     validateFunction: validateV1_0_1,
+  },
+  {
+    from: '1.0.1',
+    to: '1.1.0',
+    description:
+      'Replace RichText fields with the DisplayText widget and nested config/frame',
+    migrationFunction: migrateV1_0_1ToV1_1_0,
+    validateFunction: validateV1_1_0,
   },
 ];

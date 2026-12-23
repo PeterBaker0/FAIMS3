@@ -285,22 +285,6 @@ const fields: {[key: string]: Omit<FieldType, 'exportName'>} = {
     order: 15,
   },
 
-  RichText: {
-    'component-namespace': 'faims-custom',
-    'component-name': 'RichText',
-    'type-returned': 'faims-core::String',
-    'component-parameters': {
-      name: 'rich-text-field',
-      label: 'Unused',
-      content: 'Hello __World__',
-    },
-    humanReadableName: 'RichText',
-    humanReadableDescription: 'Add formatted text to your form',
-    category: CategoryKey.DISPLAY,
-    showInChooser: true,
-    order: 17,
-  },
-
   RelatedRecordSelector: {
     'component-namespace': 'faims-custom',
     'component-name': 'RelatedRecordSelector',

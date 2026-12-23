@@ -16,7 +16,6 @@ import {NumberFieldEditor} from '../../components/Fields/NumberFieldEditor';
 import {OptionsEditor} from '../../components/Fields/OptionsEditor';
 import {PercentageSliderFieldEditor} from '../../components/Fields/PercentageSliderFieldEditor';
 import {RelatedRecordEditor} from '../../components/Fields/RelatedRecordEditor';
-import {RichTextEditor} from '../../components/Fields/RichTextEditor';
 import {TakeBearingFieldEditor} from '../../components/Fields/TakeBearingFieldEditor';
 import {TakePhotoFieldEditor} from '../../components/Fields/TakePhotoField';
 import {TakePointFieldEditor} from '../../components/Fields/TakePointFieldEditor';
@@ -96,7 +95,6 @@ export const fieldEditorRegistry: Record<string, FieldEditorRenderer> = {
       viewsetId={viewSetId}
     />
   ),
-  RichText: ({fieldName}) => <RichTextEditor fieldName={fieldName} />,
   RelatedRecordSelector: ({fieldName}) => (
     <RelatedRecordEditor fieldName={fieldName} />
   ),

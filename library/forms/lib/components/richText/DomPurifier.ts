@@ -10,7 +10,7 @@
  * 5. Forced security attributes for external links
  */
 
-import {logError} from '../../../logging';
+import {logError} from '../../logging';
 import type {Config} from 'dompurify';
 import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';

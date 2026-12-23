@@ -117,6 +117,6 @@ describe('compileUiSpecConditionals option conditions', () => {
   });
 
   it('does not bump the notebook schema version', () => {
-    expect(CURRENT_NOTEBOOK_UI_SCHEMA_VERSION).toBe('1.0.1');
+    expect(CURRENT_NOTEBOOK_UI_SCHEMA_VERSION).toBe('1.1.0');
   });
 });

@@ -18,7 +18,6 @@ import {percentageSliderFieldSpec} from './fields/PercentageSlider';
 import {qrCodeFieldSpec} from './fields/QRCodeFormField';
 import {radioGroupFieldSpec, selectFieldSpec} from './fields/RadioGroup';
 import {relatedRecordFieldSpec} from './fields/RelatedRecord';
-import {richTextFieldSpec} from './fields/RichText';
 import {takeBearingFieldSpec} from './fields/TakeBearing';
 import {takePhotoFieldSpec} from './fields/TakePhoto';
 import {takePointFieldSpec} from './fields/TakePoint';
@@ -48,7 +47,6 @@ export type {FieldConditionValueKind} from './types';
 const FieldSpecList: FieldInfo<FullFieldProps & any>[] = [
   textFieldSpec,
   emailFieldSpec,
-  richTextFieldSpec,
   selectFieldSpec,
   takePhotoFieldSpec,
   fileUploaderFieldSpec,
@@ -118,6 +116,9 @@ const LEGACY_FIELD_ALIASES: Array<{
   },
 ];
 
+// RichText is replaced by the DisplayText widget. The alias is filled after
+// widgets are registered so unmigrated notebooks still render.
+
 // Populate the shared lookup map (including legacy aliases).
 for (const spec of FieldSpecList) {
   FIELD_REGISTRY.set(
@@ -141,6 +142,15 @@ for (const widget of listWidgets()) {
   }
   FIELD_REGISTRY.set(key, toFieldInfo(widget));
 }
+const displayTextInfo = FIELD_REGISTRY.get(
+  buildRegistryKey({namespace: 'faims-widget', name: 'DisplayText'})
+);
+if (displayTextInfo) {
+  FIELD_REGISTRY.set(
+    buildRegistryKey({namespace: 'faims-custom', name: 'RichText'}),
+    displayTextInfo
+  );
+}
 
 /**
  * Validate the registry on load. Legacy alias keys are intentionally allowed
@@ -148,11 +158,12 @@ for (const widget of listWidgets()) {
  * exempted from the strict key-consistency check.
  */
 const validateFieldRegistry = (registry: Map<string, FieldInfo>) => {
-  const aliasKeys = new Set(
-    LEGACY_FIELD_ALIASES.map(a =>
+  const aliasKeys = new Set([
+    ...LEGACY_FIELD_ALIASES.map(a =>
       buildRegistryKey({namespace: a.namespace, name: a.name})
-    )
-  );
+    ),
+    buildRegistryKey({namespace: 'faims-custom', name: 'RichText'}),
+  ]);
   for (const [key, spec] of registry) {
     if (aliasKeys.has(key)) continue;
     const {namespace, name} = splitRegistryKey(key);

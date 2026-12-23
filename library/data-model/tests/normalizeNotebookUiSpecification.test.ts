@@ -186,7 +186,7 @@ describe('option-level conditions at schema 1.0.1', () => {
     expect(normalized.uiSpec.schemaVersion).toBe(
       CURRENT_NOTEBOOK_UI_SCHEMA_VERSION
     );
-    expect(CURRENT_NOTEBOOK_UI_SCHEMA_VERSION).toBe('1.0.1');
+    expect(CURRENT_NOTEBOOK_UI_SCHEMA_VERSION).toBe('1.1.0');
     const options = (
       normalized.uiSpec.fields[firstFieldId]['component-parameters'] as {
         ElementProps: {

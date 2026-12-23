@@ -54,7 +54,6 @@ export {
   TemplatedStringPropsSchema,
   type TemplatedStringProps,
 } from './fields/TemplatedStringField';
-export {RichTextPropsSchema, type RichTextProps} from './fields/RichText';
 export {
   relatedRecordPropsSchema,
   type RelatedRecordFieldProps,

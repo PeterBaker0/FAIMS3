@@ -238,6 +238,7 @@ describe('migrateNotebook (runner)', () => {
     expect(applied.map(a => `${a.from}→${a.to}`)).toEqual([
       'legacy→1.0.0',
       '1.0.0→1.0.1',
+      '1.0.1→1.1.0',
     ]);
     expect(migrated).not.toHaveProperty('ui-specification');
   });

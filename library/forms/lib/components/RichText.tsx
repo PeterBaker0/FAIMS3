@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {contentToSanitizedHtml} from '../fieldRegistry/fields/RichText/DomPurifier';
+import {contentToSanitizedHtml} from './richText/DomPurifier';
 
 export const RichTextContent: React.FC<{content: string}> = ({content}) => {
   if (!content?.trim()) {

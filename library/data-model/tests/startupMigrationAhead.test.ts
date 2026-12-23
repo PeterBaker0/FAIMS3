@@ -57,18 +57,18 @@ describe('startupMigrationAhead', () => {
     const reasons = findStartupMigrationAheadReasons({
       databases: currentAuth,
       notebookMarker: '9.0.0',
-      notebookTarget: '1.0.1',
+      notebookTarget: '1.1.0',
     });
     expect(reasons).toEqual([
-      {kind: 'notebook', liveVersion: '9.0.0', targetVersion: '1.0.1'},
+      {kind: 'notebook', liveVersion: '9.0.0', targetVersion: '1.1.0'},
     ]);
     expect(formatStartupMigrationAheadSample(reasons)).toBe(
-      'notebook-ui-schema:9.0.0>1.0.1'
+      'notebook-ui-schema:9.0.0>1.1.0'
     );
   });
 
   it.each([
-    ['equal', '1.0.1'],
+    ['equal', '1.1.0'],
     ['older', '1.0.0'],
     ['missing', undefined],
     ['non-semver', '7.0'],
@@ -78,7 +78,7 @@ describe('startupMigrationAhead', () => {
       findStartupMigrationAheadReasons({
         databases: currentAuth,
         notebookMarker: marker,
-        notebookTarget: '1.0.1',
+        notebookTarget: '1.1.0',
       })
     ).toEqual([]);
   });
@@ -99,21 +99,21 @@ describe('startupMigrationAhead', () => {
       findStartupMigrationAheadReasons({
         databases,
         notebookMarker: '1.0.0',
-        notebookTarget: '1.0.1',
+        notebookTarget: '1.1.0',
       })
     ).toEqual([dbReason]);
 
     const both = findStartupMigrationAheadReasons({
       databases,
       notebookMarker: '2.0.0',
-      notebookTarget: '1.0.1',
+      notebookTarget: '1.1.0',
     });
     expect(both).toEqual([
       dbReason,
-      {kind: 'notebook', liveVersion: '2.0.0', targetVersion: '1.0.1'},
+      {kind: 'notebook', liveVersion: '2.0.0', targetVersion: '1.1.0'},
     ]);
     expect(formatStartupMigrationAheadSample(both)).toBe(
-      `auth:${authTarget + 2}>${authTarget},notebook-ui-schema:2.0.0>1.0.1`
+      `auth:${authTarget + 2}>${authTarget},notebook-ui-schema:2.0.0>1.1.0`
     );
   });
 
@@ -200,13 +200,13 @@ describe('notebook UI-schema marker helpers', () => {
   });
 
   it('never lowers the recorded version and replaces invalid values', () => {
-    expect(mergeNotebookUiSchemaMarkerVersion(undefined, '1.0.1')).toBe(
-      '1.0.1'
+    expect(mergeNotebookUiSchemaMarkerVersion(undefined, '1.1.0')).toBe(
+      '1.1.0'
     );
-    expect(mergeNotebookUiSchemaMarkerVersion('1.0.0', '1.0.1')).toBe('1.0.1');
-    expect(mergeNotebookUiSchemaMarkerVersion('1.0.1', '1.0.1')).toBe('1.0.1');
-    expect(mergeNotebookUiSchemaMarkerVersion('2.0.0', '1.0.1')).toBe('2.0.0');
-    expect(mergeNotebookUiSchemaMarkerVersion('7.0', '1.0.1')).toBe('1.0.1');
-    expect(mergeNotebookUiSchemaMarkerVersion(42, '1.0.1')).toBe('1.0.1');
+    expect(mergeNotebookUiSchemaMarkerVersion('1.0.0', '1.1.0')).toBe('1.1.0');
+    expect(mergeNotebookUiSchemaMarkerVersion('1.1.0', '1.1.0')).toBe('1.1.0');
+    expect(mergeNotebookUiSchemaMarkerVersion('2.0.0', '1.1.0')).toBe('2.0.0');
+    expect(mergeNotebookUiSchemaMarkerVersion('7.0', '1.1.0')).toBe('1.1.0');
+    expect(mergeNotebookUiSchemaMarkerVersion(42, '1.1.0')).toBe('1.1.0');
   });
 });

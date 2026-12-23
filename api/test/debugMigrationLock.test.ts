@@ -370,17 +370,17 @@ describe('debug-migration-lock formatters and classifiers', () => {
       schemaVersion,
       updatedAtMs: 1,
     });
-    expect(classifyNotebookMarker(null, '1.0.1').relation).toBe('missing');
-    expect(classifyNotebookMarker(marker('1.0.1'), '1.0.1').relation).toBe(
+    expect(classifyNotebookMarker(null, '1.1.0').relation).toBe('missing');
+    expect(classifyNotebookMarker(marker('1.1.0'), '1.1.0').relation).toBe(
       'current'
     );
-    expect(classifyNotebookMarker(marker('1.0.0'), '1.0.1').relation).toBe(
+    expect(classifyNotebookMarker(marker('1.0.0'), '1.1.0').relation).toBe(
       'behind'
     );
-    const ahead = classifyNotebookMarker(marker('2.0.0'), '1.0.1');
+    const ahead = classifyNotebookMarker(marker('2.0.0'), '1.1.0');
     expect(ahead.relation).toBe('ahead');
     expect(ahead.interpretation).toMatch(/reset-notebook-marker/);
-    expect(classifyNotebookMarker(marker('7.0'), '1.0.1').relation).toBe(
+    expect(classifyNotebookMarker(marker('7.0'), '1.1.0').relation).toBe(
       'invalid'
     );
   });

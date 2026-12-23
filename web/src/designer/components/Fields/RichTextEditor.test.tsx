@@ -17,14 +17,15 @@ import {CURRENT_NOTEBOOK_UI_SCHEMA_VERSION} from '../../state/initial';
 import {fieldConditionChanged, loaded} from '../../store/slices/uiSpec';
 import globalTheme from '../../theme/index';
 import {ConditionType} from '../../types/condition';
-import {RichTextEditor} from './RichTextEditor';
+import {WidgetFieldEditor} from './WidgetFieldEditor';
 
 vi.mock('../mdx-editor', () => ({
   MdxEditor: () => null,
 }));
 
-const RICH_TEXT_ID = 'rich-text';
+const DISPLAY_TEXT_ID = 'display-text';
 const TEXT_ID = 'site-name';
+const DISPLAY_TEXT_KEY = 'faims-widget::DisplayText';
 
 const WithProviders = ({
   children,
@@ -38,20 +39,20 @@ const WithProviders = ({
   </ThemeProvider>
 );
 
-const storeWithRichTextAndText = () => {
+const storeWithDisplayTextAndText = () => {
   const store = createDesignerStore();
-  const richText = getFieldSpec('RichText');
-  richText['component-parameters'].name = RICH_TEXT_ID;
-  richText['component-parameters'].label = 'Safety warning';
+  const displayText = getFieldSpec(DISPLAY_TEXT_KEY);
+  displayText['component-parameters'].name = DISPLAY_TEXT_ID;
+  displayText['component-parameters'].label = 'Safety warning';
   const text = getFieldSpec('TextField');
   text['component-parameters'].name = TEXT_ID;
   text['component-parameters'].label = 'Site name';
 
   store.dispatch(
     loaded({
-      fields: {[RICH_TEXT_ID]: richText, [TEXT_ID]: text},
+      fields: {[DISPLAY_TEXT_ID]: displayText, [TEXT_ID]: text},
       views: {
-        sectionA: {label: 'Section A', fields: [RICH_TEXT_ID, TEXT_ID]},
+        sectionA: {label: 'Section A', fields: [DISPLAY_TEXT_ID, TEXT_ID]},
       },
       viewsets: {
         formA: {label: 'Form A', views: ['sectionA'], summary_fields: []},
@@ -64,13 +65,13 @@ const storeWithRichTextAndText = () => {
   return store;
 };
 
-describe('RichTextEditor visibility conditions', () => {
+describe('DisplayText widget visibility conditions', () => {
   it('shows the condition control without the data-entry extra settings', async () => {
-    const store = storeWithRichTextAndText();
+    const store = storeWithDisplayTextAndText();
 
     render(
       <WithProviders store={store}>
-        <RichTextEditor fieldName={RICH_TEXT_ID} />
+        <WidgetFieldEditor fieldName={DISPLAY_TEXT_ID} />
       </WithProviders>
     );
 
@@ -86,11 +87,11 @@ describe('RichTextEditor visibility conditions', () => {
   });
 
   it('saves a condition through the modal and clears it from the field', async () => {
-    const store = storeWithRichTextAndText();
+    const store = storeWithDisplayTextAndText();
 
     render(
       <WithProviders store={store}>
-        <RichTextEditor fieldName={RICH_TEXT_ID} />
+        <WidgetFieldEditor fieldName={DISPLAY_TEXT_ID} />
       </WithProviders>
     );
 
@@ -101,7 +102,7 @@ describe('RichTextEditor visibility conditions', () => {
     };
     store.dispatch(
       fieldConditionChanged({
-        fieldName: RICH_TEXT_ID,
+        fieldName: DISPLAY_TEXT_ID,
         condition: savedCondition,
       })
     );
@@ -112,7 +113,8 @@ describe('RichTextEditor visibility conditions', () => {
     });
     await waitFor(() => {
       expect(
-        store.getState().notebook.uiSpec.present.fields[RICH_TEXT_ID].condition
+        store.getState().notebook.uiSpec.present.fields[DISPLAY_TEXT_ID]
+          .condition
       ).toStrictEqual(savedCondition);
     });
     expect(
@@ -121,24 +123,24 @@ describe('RichTextEditor visibility conditions', () => {
     expect(screen.getByText('Show this field if')).toBeDefined();
 
     store.dispatch(
-      fieldConditionChanged({fieldName: RICH_TEXT_ID, condition: null})
+      fieldConditionChanged({fieldName: DISPLAY_TEXT_ID, condition: null})
     );
 
     await waitFor(() => {
       expect(
         'condition' in
-          store.getState().notebook.uiSpec.present.fields[RICH_TEXT_ID]
+          store.getState().notebook.uiSpec.present.fields[DISPLAY_TEXT_ID]
       ).toBe(false);
     });
     expect(screen.getByRole('button', {name: 'Add condition'})).toBeDefined();
   });
 
-  it('does not offer a condition source for the RichText field itself', async () => {
-    const store = storeWithRichTextAndText();
+  it('does not offer a condition source for the DisplayText widget itself', async () => {
+    const store = storeWithDisplayTextAndText();
 
     render(
       <WithProviders store={store}>
-        <RichTextEditor fieldName={RICH_TEXT_ID} />
+        <WidgetFieldEditor fieldName={DISPLAY_TEXT_ID} />
       </WithProviders>
     );
     fireEvent.click(screen.getByRole('button', {name: 'Add condition'}));

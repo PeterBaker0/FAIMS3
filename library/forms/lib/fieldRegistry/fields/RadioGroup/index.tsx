@@ -57,7 +57,7 @@ import {DefaultRenderer} from '../../../rendering/fields/fallback';
 import {schemaWithAbsent} from '../../../validationModule/readableErrors';
 import {FieldInfo} from '../../types';
 import {ChoiceElementPropsSchema, ChoiceOption} from '../choiceFieldParams';
-import {contentToSanitizedHtml} from '../RichText/DomPurifier';
+import {contentToSanitizedHtml} from '../../../components/richText/DomPurifier';
 import FieldWrapper from '../wrappers/FieldWrapper';
 
 // ============================================================================
