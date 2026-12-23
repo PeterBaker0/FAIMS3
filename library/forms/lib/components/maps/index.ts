@@ -13,6 +13,8 @@ export * from './layerOrder';
 export * from './layerStack';
 export * from './MapComponent';
 export * from './recordFormLayers';
+export * from './recordFeatures';
+export * from './useRecordFormMapLayers';
 export * from './contextualVectorStyle';
 export * from './migrations';
 export * from './OfflineMapRegionEditor';

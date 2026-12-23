@@ -63,7 +63,7 @@ export type ContextualMapLayersValue = {
   resetLayers: () => void;
 };
 
-const emptyContextualMapLayers: ContextualMapLayersValue = {
+export const emptyContextualMapLayers: ContextualMapLayersValue = {
   layers: [],
   updateLayer: () => undefined,
   moveLayer: () => undefined,
