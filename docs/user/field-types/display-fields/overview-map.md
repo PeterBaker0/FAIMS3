@@ -22,19 +22,19 @@ To add this widget, open the
 
 ## Configuring the Widget
 
-| Setting | What It Does |
-| --- | --- |
-| **Base map** | Streets, satellite, or the device-wide map preference. Streets and satellite do not change the user's saved map preference. Satellite keeps streets visible underneath so the map is not blank offline. |
-| **Show notebook layers** | Draws downloaded notebook overlays. |
-| **Show this record** | Plots GIS values from the current form as they are captured. |
-| **Other records** | None, all forms, or selected forms. Reading other records can be slow on large notebooks. Records the current user cannot see are omitted. |
-| **Show device location** | Shows the live GPS marker. Sensors pause while the widget is off screen. |
-| **Interaction** | Frozen, interactive only in fullscreen, or always interactive. Fullscreen-only keeps form scrolling from being caught by the map. |
-| **Allow fullscreen** | Shows the fullscreen button. If fullscreen is off, fullscreen-only interaction behaves as frozen. |
-| **Show layers control** | Shows the layers panel. Off by default. |
-| **Initial view** | Fit plotted content, or centre on the device location. |
-| **Zoom** | Initial zoom from 1 to 20. |
-| **Frame** | Height defaults to medium. Auto height is not offered for this widget. |
+| Setting                  | What It Does                                                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Base map**             | Streets, satellite, or the device-wide map preference. Streets and satellite do not change the user's saved map preference. Satellite keeps streets visible underneath so the map is not blank offline. |
+| **Show notebook layers** | Draws downloaded notebook overlays.                                                                                                                                                                     |
+| **Show this record**     | Plots GIS values from the current form as they are captured.                                                                                                                                            |
+| **Other records**        | None, all forms, or selected forms. Reading other records can be slow on large notebooks. Records the current user cannot see are omitted.                                                              |
+| **Show device location** | Shows the live GPS marker. Sensors pause while the widget is off screen.                                                                                                                                |
+| **Interaction**          | Frozen, interactive only in fullscreen, or always interactive. Fullscreen-only keeps form scrolling from being caught by the map.                                                                       |
+| **Allow fullscreen**     | Shows the fullscreen button. If fullscreen is off, fullscreen-only interaction behaves as frozen.                                                                                                       |
+| **Show layers control**  | Shows the layers panel. Off by default.                                                                                                                                                                 |
+| **Initial view**         | Fit plotted content, or centre on the device location.                                                                                                                                                  |
+| **Zoom**                 | Initial zoom from 1 to 20.                                                                                                                                                                              |
+| **Frame**                | Height defaults to medium. Auto height is not offered for this widget.                                                                                                                                  |
 
 In the designer preview the base map still appears, along with any
 geometry entered in the preview. Other records are not loaded there.

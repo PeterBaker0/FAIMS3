@@ -60,7 +60,7 @@ Path finding rules match the Couch harness: `from === to` → no steps; `from > 
 | -------- | ------- | ------------------------- | ---------------------------------------------------------------------------------------- |
 | `legacy` | `1.0.0` | `steps/legacyToV1.ts`     | Collapse any pre-semver shape (missing / `1.0`…`7.0`) to the epoch layout; stamp `1.0.0` |
 | `1.0.0`  | `1.0.1` | `steps/v1_0_0ToV1_0_1.ts` | Require `exportName` on every field (stamped from the `uiSpec.fields` key when missing)  |
-| `1.0.1`  | `1.1.0` | `steps/v1_0_1ToV1_1_0.ts` | Replace RichText fields with the DisplayText widget and nested `config` / `frame` |
+| `1.0.1`  | `1.1.0` | `steps/v1_0_1ToV1_1_0.ts` | Replace RichText fields with the DisplayText widget and nested `config` / `frame`        |
 
 `legacyToV1.ts` is intentionally dense. The historical v2–v7 transforms (label normalisation, `project_status` removal, canonical field renames, wire → `{uiSpec, metadata}` restructure with `fviews` → `views`, `ComputedField` → `ComputedNumber`, `displayParent` removal) live inside it as **commented stages** on a fall-through cascade, so a notebook at any historical point ends at `1.0.0`. They are not a living pipeline and are not exported.
 

@@ -45,17 +45,17 @@ export const recordSummaryWidget = defineWidget({
 
 `WidgetDefinition` fields:
 
-| Field | Role |
-| --- | --- |
-| `namespace` | Built-ins use `faims-widget`. Forks use their own, for example `acme-widget`. |
-| `name` | Stable identifier within the namespace. |
-| `displayName` / `description` | Shown in the designer chooser. |
-| `configSchema` | Flat Zod object for `component-parameters.config`. |
-| `defaultConfig` | Written when the widget is added in the designer. |
-| `settings` | Designer controls generated from this list. |
-| `component` | Read-only React component. |
-| `frame` | Optional defaults and allowed height presets. |
-| `mapLegacyParameters` | Optional mapper so unmigrated notebooks still render. |
+| Field                         | Role                                                                          |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `namespace`                   | Built-ins use `faims-widget`. Forks use their own, for example `acme-widget`. |
+| `name`                        | Stable identifier within the namespace.                                       |
+| `displayName` / `description` | Shown in the designer chooser.                                                |
+| `configSchema`                | Flat Zod object for `component-parameters.config`.                            |
+| `defaultConfig`               | Written when the widget is added in the designer.                             |
+| `settings`                    | Designer controls generated from this list.                                   |
+| `component`                   | Read-only React component.                                                    |
+| `frame`                       | Optional defaults and allowed height presets.                                 |
+| `mapLegacyParameters`         | Optional mapper so unmigrated notebooks still render.                         |
 
 Widgets are stored as ordinary entries in `uiSpec.fields`. The marker
 is `'type-returned': 'faims-widget::None'`. Shared layout lives in
@@ -195,9 +195,7 @@ const RecordSummaryConfigSchema = z.object({
 
 type RecordSummaryConfig = z.output<typeof RecordSummaryConfigSchema>;
 
-function RecordSummaryWidget({
-  config,
-}: WidgetRenderProps<RecordSummaryConfig>) {
+function RecordSummaryWidget({config}: WidgetRenderProps<RecordSummaryConfig>) {
   const rows = useWidgetSelector(values =>
     config.fieldIds
       .map(fieldId => ({
@@ -205,8 +203,7 @@ function RecordSummaryWidget({
         value: values[fieldId]?.data,
       }))
       .filter(
-        row =>
-          config.showEmpty || (row.value != null && row.value !== '')
+        row => config.showEmpty || (row.value != null && row.value !== '')
       )
   );
 
@@ -232,9 +229,7 @@ export const recordSummaryWidget = defineWidget({
   description: 'Lists selected field values from this record',
   configSchema: RecordSummaryConfigSchema,
   defaultConfig: {fieldIds: [], showEmpty: false},
-  settings: [
-    {kind: 'boolean', key: 'showEmpty', label: 'Show empty fields'},
-  ],
+  settings: [{kind: 'boolean', key: 'showEmpty', label: 'Show empty fields'}],
   component: RecordSummaryWidget,
 });
 ```
@@ -244,8 +239,8 @@ registered as a built-in.
 
 ## Built-in widgets
 
-| Widget | Purpose |
-| --- | --- |
+| Widget       | Purpose                                                     |
+| ------------ | ----------------------------------------------------------- |
 | Display text | Formatted instructions. Replaces the former RichText field. |
-| Compass | Live device heading, using the same dial as Take bearing. |
-| Overview map | Embedded map of this record and optionally other records. |
+| Compass      | Live device heading, using the same dial as Take bearing.   |
+| Overview map | Embedded map of this record and optionally other records.   |

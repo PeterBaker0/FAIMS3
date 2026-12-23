@@ -24,12 +24,12 @@ For a quick guide on how to create a new field, see [Quickstart: add a new field
 
 ### Field System
 
-| Document                                   | Description                       |
-| ------------------------------------------ | --------------------------------- |
-| [05-field-system.md](./05-field-system.md) | Field registry, adding new fields |
+| Document                                       | Description                                              |
+| ---------------------------------------------- | -------------------------------------------------------- |
+| [05-field-system.md](./05-field-system.md)     | Field registry, adding new fields                        |
 | [building-a-widget.md](./building-a-widget.md) | Read-only form widgets, live data, and fork registration |
-| [06-field-spec.md](./06-field-spec.md)     | UISpec field configuration        |
-| [07-validation.md](./07-validation.md)     | Zod schemas, validation modes     |
+| [06-field-spec.md](./06-field-spec.md)         | UISpec field configuration                               |
+| [07-validation.md](./07-validation.md)         | Zod schemas, validation modes                            |
 
 ### Special Fields
 

@@ -10,9 +10,9 @@
  */
 import {
   MinimalRecordMetadata,
-  NotebookUiSpec,
   ProjectID,
   SPATIAL_FIELDS,
+  type UiSpecModel,
 } from '@faims3/data-model';
 import {useQueries, type UseQueryResult} from '@tanstack/react-query';
 import {useMemo, useRef} from 'react';
@@ -72,7 +72,7 @@ export function groupRecordFeaturesByForm(
  * that already reference it. Scoping the read to the fields currently reachable
  * from a record's own form would silently stop plotting those records.
  */
-export const getGISFields = (uiSpec: NotebookUiSpec): string[] => {
+export const getGISFields = (uiSpec: Pick<UiSpecModel, 'fields'>): string[] => {
   const fields = Object.getOwnPropertyNames(uiSpec.fields);
   return fields.filter((field: string) =>
     SPATIAL_FIELDS.includes(uiSpec.fields[field]['component-name'])
@@ -121,7 +121,7 @@ export const extractFeaturesFromRecord = async (
 /** The parameters of {@link useRecordFeaturesQuery}. */
 interface UseRecordFeaturesParams {
   projectId: ProjectID;
-  uiSpec: NotebookUiSpec;
+  uiSpec: Pick<UiSpecModel, 'fields'>;
   /** The records to extract geometry from (typically the full record list). */
   records: MinimalRecordMetadata[] | undefined;
   /**

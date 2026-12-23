@@ -22,13 +22,13 @@ To add this widget, open the
 
 ## Configuring the Widget
 
-| Setting | What It Does |
-| --- | --- |
-| **Dial size** | Small, medium, or large dial. |
-| **Show readout** | Shows the numeric heading and cardinal direction. |
-| **Precision** | Decimal places (`0`–`3`) on the readout. |
+| Setting             | What It Does                                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dial size**       | Small, medium, or large dial.                                                                                                                      |
+| **Show readout**    | Shows the numeric heading and cardinal direction.                                                                                                  |
+| **Precision**       | Decimal places (`0`–`3`) on the readout.                                                                                                           |
 | **North reference** | Sensor north, or true north when a recent location is available. Without a location the reading stays magnetic and is labelled **Magnetic North**. |
-| **Frame** | Width, alignment, height, chrome, title, and whether the widget appears in the record view. Compass is hidden in the record view by default. |
+| **Frame**           | Width, alignment, height, chrome, title, and whether the widget appears in the record view. Compass is hidden in the record view by default.       |
 
 iOS Safari needs a tap before it allows compass access. If the widget
 asks you to enable the compass, tap that button.

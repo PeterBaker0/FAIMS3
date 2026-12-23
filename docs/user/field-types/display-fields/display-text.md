@@ -56,7 +56,7 @@ GIS export unless annotations or uncertainty notes were enabled.
 | Setting            | What It Does                                                                                                                                                                      |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Content editor** | A Markdown editor where you write the content that will be displayed in the form. Supports both a visual WYSIWYG mode and a source Markdown mode — toggle between them as needed. |
-| **Frame**          | Width, alignment, height, outline or fill, whether the title is shown, and whether the widget appears in the record view.                                                          |
+| **Frame**          | Width, alignment, height, outline or fill, whether the title is shown, and whether the widget appears in the record view.                                                         |
 
 The editor supports standard Markdown formatting: **bold**, _italic_,
 headings, lists, and links. You can also insert images as Base64-encoded

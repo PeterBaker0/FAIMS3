@@ -63,11 +63,11 @@ This comprehensive reference provides detailed specifications for all {{FAIMS}} 
 
 ## Display Fields
 
-| Field Type    | Purpose & Description           | Typical Examples                      | Technical Specifications                              | Validation Capabilities | Platform Considerations                            |
-| ------------- | ------------------------------- | ------------------------------------- | ----------------------------------------------------- | ----------------------- | -------------------------------------------------- |
+| Field Type       | Purpose & Description           | Typical Examples                      | Technical Specifications                              | Validation Capabilities | Platform Considerations                            |
+| ---------------- | ------------------------------- | ------------------------------------- | ----------------------------------------------------- | ----------------------- | -------------------------------------------------- |
 | **Display text** | Formatted instructional content | Warnings, procedures, contextual help | Markdown support<br/>Display only<br/>No data storage | Not applicable          | Responsive rendering<br/>Image embedding supported |
-| **Compass** | Live device orientation | Heading while recording | Same dial as Take bearing<br/>Display only | Not applicable | Needs compass hardware; pauses off screen |
-| **Overview map** | Embedded record map | Site context, nearby records | Configurable layers and interaction<br/>Display only | Not applicable | Fullscreen optional; other records can be slow |
+| **Compass**      | Live device orientation         | Heading while recording               | Same dial as Take bearing<br/>Display only            | Not applicable          | Needs compass hardware; pauses off screen          |
+| **Overview map** | Embedded record map             | Site context, nearby records          | Configurable layers and interaction<br/>Display only  | Not applicable          | Fullscreen optional; other records can be slow     |
 
 ## Critical Implementation Considerations
 
