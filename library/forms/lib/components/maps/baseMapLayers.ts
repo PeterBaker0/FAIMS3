@@ -133,6 +133,22 @@ export function defaultBaseMapLayersState(
   };
 }
 
+/**
+ * Fixed streets/satellite visibility for a widget that must not overwrite the
+ * device-wide preference. Satellite keeps streets visible underneath so the
+ * map is not blank offline.
+ */
+export function fixedBaseMapLayersState(
+  baseMap: 'streets' | 'satellite'
+): BaseMapLayersState {
+  const state = defaultBaseMapLayersState(false);
+  if (baseMap === 'satellite') {
+    state.satellite.visible = true;
+    state.vector.visible = true;
+  }
+  return state;
+}
+
 /** Clamp a stored prefs object to a complete streets/satellite state. */
 export function normalizeBaseMapLayersState(
   value: unknown

@@ -73,6 +73,7 @@ import {
   applyBaseMapLayerPaint,
   BASE_MAP_SATELLITE_ID,
   BASE_MAP_VECTOR_ID,
+  fixedBaseMapLayersState,
   readBaseMapLayersState,
 } from './baseMapLayers';
 import {ContextualLayersControl} from './ContextualLayersControl';
@@ -174,6 +175,24 @@ export interface MapComponentProps {
   onUpdateRecordLayer?: (id: string, patch: RecordFormLayerPatch) => void;
   /** Restore per-form record layers to default visibility, stack, and paint. */
   onResetRecordLayers?: () => void;
+
+  /**
+   * When false, skip GPS watch, current-location query, and compass heading.
+   * Defaults to true so existing callers keep live location.
+   */
+  enableDeviceLocation?: boolean;
+
+  /**
+   * When false, hide the layers panel even if other controls are shown.
+   * Defaults to true.
+   */
+  showLayersControl?: boolean;
+
+  /**
+   * When set, use a fixed initial base map and do not persist paint prefs.
+   * Satellite keeps streets visible underneath so the map is not blank offline.
+   */
+  baseMap?: 'streets' | 'satellite';
 }
 
 /**
@@ -192,6 +211,12 @@ const MapComponentImpl = (props: MapComponentProps) => {
 
   // Defaults
   const showControls = props.showControls ?? true;
+  const enableDeviceLocation = props.enableDeviceLocation ?? true;
+  const showLayersControl = props.showLayersControl ?? true;
+  const fixedBaseMap = useMemo(
+    () => (props.baseMap ? fixedBaseMapLayersState(props.baseMap) : undefined),
+    [props.baseMap]
+  );
   const enableFullscreen = props.enableFullscreen ?? false;
   const autoFlyToCurrentLocation = props.autoFlyToCurrentLocation ?? true;
   const {isFullscreen, toggleFullscreen} = useMapFullscreen(
@@ -210,10 +235,10 @@ const MapComponentImpl = (props: MapComponentProps) => {
   // Same layer instances are added to the map and driven by the layers panel
   const tileLayer = useMemo(() => {
     const layer = tileStore.getTileLayer();
-    const prefs = readBaseMapLayersState();
+    const prefs = fixedBaseMap ?? readBaseMapLayersState();
     applyBaseMapLayerPaint(layer, prefs.vector, prefs.vector.visible);
     return layer;
-  }, [tileStore]);
+  }, [fixedBaseMap, tileStore]);
   const satelliteLayer = useMemo(() => {
     if (!tileStore.hasSatellite()) {
       return undefined;
@@ -222,21 +247,24 @@ const MapComponentImpl = (props: MapComponentProps) => {
     if (!layer) {
       return undefined;
     }
-    const prefs = readBaseMapLayersState();
+    const prefs = fixedBaseMap ?? readBaseMapLayersState();
     applyBaseMapLayerPaint(
       layer,
       prefs.satellite,
       prefs.satellite.visible && navigator.onLine
     );
     return layer;
-  }, [tileStore]);
+  }, [fixedBaseMap, tileStore]);
   const {
     baseLayers,
     updateBaseLayer,
     resetBaseLayers,
     vectorVisible,
     satelliteVisible,
-  } = useBaseMapLayers(tileLayer, satelliteLayer, isOnline);
+  } = useBaseMapLayers(tileLayer, satelliteLayer, isOnline, {
+    persist: !fixedBaseMap,
+    initial: fixedBaseMap,
+  });
   useBaseMapTileLoads(map, tileLayer, satelliteLayer);
 
   // Report fullscreen changes before paint so host overlays can
@@ -272,7 +300,9 @@ const MapComponentImpl = (props: MapComponentProps) => {
 
   // Use the custom hook for location which we only need if we don't have a center or extent
   // passed in props
-  const {data: currentPosition} = useCurrentLocation();
+  const {data: currentPosition} = useCurrentLocation({
+    enabled: enableDeviceLocation,
+  });
 
   const positionLayerRef = useRef<VectorLayer>();
   const watchIdRef = useRef<string | null>(null);
@@ -299,7 +329,10 @@ const MapComponentImpl = (props: MapComponentProps) => {
   );
 
   // Starts the compass handling logic, and retrieves the requestWebPermission function
-  const {requestWebPermission} = useDeviceHeading(handleHeadingChange);
+  const {requestWebPermission} = useDeviceHeading(
+    handleHeadingChange,
+    enableDeviceLocation
+  );
 
   const hasInitialisedViewRef = useRef(false);
   const hasHandledFirstCurrentLocationRef = useRef(false);
@@ -345,17 +378,34 @@ const MapComponentImpl = (props: MapComponentProps) => {
     const liveCursor = createLiveCursorFeatures(theMap);
     liveCursorRef.current = liveCursor;
 
-    // ~1 Hz live cursor. Capacitor reads these options differently per platform:
-    // - Android (plugin >= 7.1): `timeout` is the fused-location interval, and
-    //   `minimumUpdateInterval` is a hard floor. The plugin default floor is
-    //   5000 ms, which is what made the marker lag. On a watch, `timeout` is
-    //   not a wait deadline (that meaning applies to getCurrentPosition).
-    // - iOS: both interval fields are ignored. CLLocationManager delivers on
-    //   its own cadence, typically ~1 Hz while moving and slower when still.
-    // - Web: `minimumUpdateInterval` is ignored. `timeout` is the browser's
-    //   max wait for a fix, not an interval; the browser chooses the rate.
-    // `coords.heading` is GPS course-over-ground and only changes with a fix.
-    // The bearing triangle prefers the device compass and uses GPS as fallback.
+    return theMap;
+  }, []);
+
+  // ~1 Hz live cursor. Capacitor reads these options differently per platform:
+  // - Android (plugin >= 7.1): `timeout` is the fused-location interval, and
+  //   `minimumUpdateInterval` is a hard floor. The plugin default floor is
+  //   5000 ms, which is what made the marker lag. On a watch, `timeout` is
+  //   not a wait deadline (that meaning applies to getCurrentPosition).
+  // - iOS: both interval fields are ignored. CLLocationManager delivers on
+  //   its own cadence, typically ~1 Hz while moving and slower when still.
+  // - Web: `minimumUpdateInterval` is ignored. `timeout` is the browser's
+  //   max wait for a fix, not an interval; the browser chooses the rate.
+  // `coords.heading` is GPS course-over-ground and only changes with a fix.
+  // The bearing triangle prefers the device compass and uses GPS as fallback.
+  // Start and stop with `enableDeviceLocation` so a widget can pause sensors
+  // while it is scrolled off screen without remounting the map.
+  useEffect(() => {
+    if (!map || !enableDeviceLocation) {
+      if (watchIdRef.current !== null) {
+        Geolocation.clearWatch({id: watchIdRef.current}).catch(error =>
+          logWarn('Failed to clear GPS watch:', error)
+        );
+        watchIdRef.current = null;
+      }
+      return;
+    }
+
+    let cancelled = false;
     Geolocation.watchPosition(
       {
         enableHighAccuracy: true,
@@ -364,7 +414,7 @@ const MapComponentImpl = (props: MapComponentProps) => {
         minimumUpdateInterval: 1000,
       },
       (position, err) => {
-        if (!mapMountedRef.current) {
+        if (!mapMountedRef.current || cancelled) {
           return;
         }
 
@@ -375,7 +425,7 @@ const MapComponentImpl = (props: MapComponentProps) => {
         }
         if (position) {
           liveLocationRef.current = position;
-          liveCursor.updateCursorLocation(position);
+          liveCursorRef.current?.updateCursorLocation(position);
           // Persist so the next map open uses this location instead of Sydney
           saveLastLocation([
             position.coords.longitude,
@@ -386,7 +436,7 @@ const MapComponentImpl = (props: MapComponentProps) => {
       }
     )
       .then(id => {
-        if (!mapMountedRef.current) {
+        if (!mapMountedRef.current || cancelled) {
           void Geolocation.clearWatch({id}).catch(error =>
             logWarn('Failed to clear GPS watch on unmount:', error)
           );
@@ -399,8 +449,16 @@ const MapComponentImpl = (props: MapComponentProps) => {
         logWarn('Failed to start GPS watch:', error);
       });
 
-    return theMap;
-  }, []);
+    return () => {
+      cancelled = true;
+      if (watchIdRef.current !== null) {
+        Geolocation.clearWatch({id: watchIdRef.current}).catch(error =>
+          logWarn('Failed to clear GPS watch:', error)
+        );
+        watchIdRef.current = null;
+      }
+    };
+  }, [map, enableDeviceLocation]);
 
   // Clean up the location watcher and any still-queued tile fetches.
   useEffect(() => {
@@ -884,7 +942,7 @@ const MapComponentImpl = (props: MapComponentProps) => {
             topContent={
               <>
                 {props.topOverlay}
-                {showControls && (
+                {showControls && showLayersControl && (
                   <ContextualLayersControl
                     map={map}
                     baseLayers={baseLayers}

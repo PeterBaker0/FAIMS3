@@ -81,6 +81,7 @@ describe('MapComponent fullscreen', () => {
     const {parentSetMap} = renderMap();
 
     await waitFor(() => expect(parentSetMap).toHaveBeenCalled());
+    await waitFor(() => expect(Geolocation.watchPosition).toHaveBeenCalled());
     const map = parentSetMap.mock.calls[0][0];
     const target = map.getTargetElement();
     const viewport = map.getViewport();

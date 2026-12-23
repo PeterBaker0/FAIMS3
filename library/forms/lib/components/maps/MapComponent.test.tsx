@@ -156,6 +156,7 @@ async function renderMap(): Promise<Map> {
 
   await waitFor(() => {
     expect(created).toBeDefined();
+    expect(watchState.callback).toBeDefined();
   });
   return created!;
 }
@@ -555,5 +556,29 @@ describe('MapComponent heading', () => {
     fireEvent.pointerUp(map.getTargetElement());
 
     expect(headingState.requestWebPermission).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start a GPS watch when device location is disabled', async () => {
+    const {Geolocation} = await import('@capacitor/geolocation');
+    vi.mocked(Geolocation.watchPosition).mockClear();
+    let created: Map | undefined;
+    render(
+      <div style={{width: 400, height: 400}}>
+        <MapComponent
+          config={MAP_CONFIG}
+          parentSetMap={map => {
+            created = map;
+          }}
+          center={[151.21, -33.87]}
+          showControls={false}
+          autoFlyToCurrentLocation={false}
+          enableDeviceLocation={false}
+        />
+      </div>
+    );
+    await waitFor(() => {
+      expect(created).toBeDefined();
+    });
+    expect(Geolocation.watchPosition).not.toHaveBeenCalled();
   });
 });

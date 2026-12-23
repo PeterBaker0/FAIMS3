@@ -308,7 +308,8 @@ async function subscribeNativeHeading(
  * @param onHeadingChange Optional callback for redraws without React rerenders.
  */
 export function useDeviceHeading(
-  onHeadingChange?: (heading: DeviceHeadingUpdate) => void
+  onHeadingChange?: (heading: DeviceHeadingUpdate) => void,
+  enabled = true
 ): DeviceHeading {
   // Use React state only for consumers without an update callback.
   const [headingDeg, setHeadingDeg] = useState<number | null>(null);
@@ -458,6 +459,9 @@ export function useDeviceHeading(
 
   /** Start the platform compass listener and stop it when this hook unmounts. */
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
     let cancelled = false;
     let removeWeb: (() => void) | undefined;
     let releaseNative: (() => Promise<void>) | undefined;
@@ -530,7 +534,7 @@ export function useDeviceHeading(
         logWarn('Failed to stop native compass:', error);
       });
     };
-  }, [platform, receiveHeading, startWebCompass]);
+  }, [enabled, platform, receiveHeading, startWebCompass]);
 
   return {
     headingDeg,

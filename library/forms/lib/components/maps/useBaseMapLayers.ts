@@ -13,6 +13,7 @@ import {
   readBaseMapLayersState,
   writeBaseMapLayersState,
   type BaseMapLayerPatch,
+  type BaseMapLayersState,
   type BaseMapPanelLayer,
 } from './baseMapLayers';
 
@@ -29,12 +30,21 @@ export function useBaseMapLayers(
   tileLayer: VectorTileLayer | TileLayer,
   satelliteLayer: TileLayer | undefined,
   isOnline: boolean,
-  options?: {persist?: boolean}
+  options?: {persist?: boolean; initial?: BaseMapLayersState}
 ) {
   const persist = options?.persist ?? true;
-  const [prefs, setPrefs] = useState(() =>
-    persist ? readBaseMapLayersState() : defaultBaseMapLayersState()
+  const initial = options?.initial;
+  const [prefs, setPrefs] = useState(
+    () =>
+      initial ??
+      (persist ? readBaseMapLayersState() : defaultBaseMapLayersState())
   );
+
+  useEffect(() => {
+    if (initial) {
+      setPrefs(initial);
+    }
+  }, [initial]);
 
   const updateBaseLayer = useCallback(
     (id: string, patch: BaseMapLayerPatch) => {

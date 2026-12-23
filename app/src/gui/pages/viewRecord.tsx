@@ -73,6 +73,7 @@ import {useAppSelector} from '../../context/store';
 import {useNotebookRoute} from '../../context/notebookRoute';
 import {createProjectAttachmentService} from '../../utils/attachmentService';
 import {tryLocalGetDataDb} from '../../utils/database';
+import {useWidgetRecordReader} from '../components/widgets/useWidgetRecordReader';
 import {NOTEBOOK_LIST_ROUTE} from '../../utils/remoteProjectRemoval';
 import RecordDelete from '../components/notebook/delete';
 import {NotebookDesignLockedAlert} from '../components/notebook/NotebookSchemaCompatibility';
@@ -263,6 +264,10 @@ const ViewTabContent: React.FC<ViewTabContentProps> = ({
   metadataValues,
 }) => {
   const nav = useNavigate();
+  const widgetRecords = useWidgetRecordReader({
+    projectId: notebook.projectId,
+    uiSpec,
+  });
 
   // Resolve parent and linked-record values so field/section conditions
   // referencing them evaluate correctly. Until resolved, conditions see
@@ -341,6 +346,7 @@ const ViewTabContent: React.FC<ViewTabContentProps> = ({
         );
       },
       getMapConfig,
+      widgetRecords,
     },
   };
 

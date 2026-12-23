@@ -55,6 +55,7 @@ import {useIsOnline, useUiSpecLayout} from '../../utils/customHooks';
 import {tryLocalGetDataDb} from '../../utils/database';
 import {NOTEBOOK_LIST_ROUTE} from '../../utils/remoteProjectRemoval';
 import {useAutoIncrementService} from '../../utils/useIncrementerService';
+import {useWidgetRecordReader} from '../components/widgets/useWidgetRecordReader';
 import {AutoIncrementEditForm} from '../components/autoincrement/edit-form';
 import {NotebookDesignLockedAlert} from '../components/notebook/NotebookSchemaCompatibility';
 import {theme} from '../themes';
@@ -253,6 +254,10 @@ export const EditRecordPage = () => {
   });
 
   const {isOnline} = useIsOnline();
+  const widgetRecords = useWidgetRecordReader({
+    projectId: projectId ?? undefined,
+    uiSpec,
+  });
 
   const formConfig: FullFormConfig | null = useMemo(() => {
     if (!canLoadRecord || !uiSpec || !dataDb) {
@@ -355,6 +360,7 @@ export const EditRecordPage = () => {
       layout: relevantUiSpec.data?.layout ?? DEFAULT_LAYOUT,
       // Pass in the incrementer service
       incrementerService,
+      widgetRecords,
     };
   }, [
     // Be more careful with dependencies here to avoid unnecessary re-renders of
@@ -374,6 +380,7 @@ export const EditRecordPage = () => {
     navigate,
     uiSpec,
     dataDb,
+    widgetRecords,
   ]);
 
   const formLabel = formData

@@ -13,7 +13,6 @@ import {
   NotebookUiSpec,
   ProjectID,
   SPATIAL_FIELDS,
-  type CompiledNotebookUiSpec,
 } from '@faims3/data-model';
 import {useQueries, type UseQueryResult} from '@tanstack/react-query';
 import {useMemo, useRef} from 'react';
@@ -122,7 +121,7 @@ export const extractFeaturesFromRecord = async (
 /** The parameters of {@link useRecordFeaturesQuery}. */
 interface UseRecordFeaturesParams {
   projectId: ProjectID;
-  uiSpec: CompiledNotebookUiSpec;
+  uiSpec: NotebookUiSpec;
   /** The records to extract geometry from (typically the full record list). */
   records: MinimalRecordMetadata[] | undefined;
   /**

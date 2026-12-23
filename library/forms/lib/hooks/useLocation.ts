@@ -33,6 +33,11 @@ export interface LocationOptions {
    * @default undefined
    */
   refetchInterval?: number | false;
+
+  /**
+   * When false, skip the location query. Defaults to true.
+   */
+  enabled?: boolean;
 }
 
 /**
@@ -51,6 +56,7 @@ export function useCurrentLocation(
     staleTime = 0,
     gcTime = 1000 * 60 * 5, // 5 minutes
     refetchInterval = undefined,
+    enabled = true,
   } = options;
 
   return useQuery({
@@ -59,6 +65,7 @@ export function useCurrentLocation(
     staleTime: staleTime,
     gcTime: gcTime,
     refetchInterval: refetchInterval,
+    enabled,
     queryFn: async (): Promise<Position> => {
       try {
         // First try to get a quick response using cached position
