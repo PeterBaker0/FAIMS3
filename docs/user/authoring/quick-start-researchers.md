@@ -37,7 +37,7 @@ This guide helps researchers design effective digital data collection notebooks 
 | **Relationships**            |                       |                                            |                                                 |
 | Record connections           | Related records       | Links between contexts, samples to sites   | Creates data relationships                      |
 | **Instructions**             |                       |                                            |                                                 |
-| Field guidance               | Rich text             | "Remember to photograph before excavating" | Display-only formatted text                     |
+| Field guidance               | Display text          | "Remember to photograph before excavating" | Display-only formatted text                     |
 
 ## Essential Patterns for Field Research
 

@@ -44,6 +44,7 @@ FAIMS3 Developer Documentation
    markdown/forms/03-form-vs-view-engine.md
    markdown/forms/04-dependency-injection.md
    markdown/forms/05-field-system.md
+   markdown/forms/building-a-widget.md
    markdown/forms/06-field-spec.md
    markdown/forms/07-validation.md
    markdown/forms/08-special-fields/file-uploader.md

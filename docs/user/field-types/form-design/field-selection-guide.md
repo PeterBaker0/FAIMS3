@@ -133,7 +133,9 @@ tabs in the ADD A FIELD dialog.
 
 | Field Type                                     | Purpose                | Good For                       |
 | ---------------------------------------------- | ---------------------- | ------------------------------ |
-| **[RichText](../display-fields/rich-text.md)** | Formatted instructions | Procedures, warnings, headings |
+| **[Display text](../display-fields/display-text.md)** | Formatted instructions | Procedures, warnings, headings |
+| **[Compass](../display-fields/compass.md)** | Live device heading | Orientation while recording |
+| **[Overview map](../display-fields/overview-map.md)** | Embedded record map | Site context, nearby records |
 
 ## Which Field Type Do I Need?
 

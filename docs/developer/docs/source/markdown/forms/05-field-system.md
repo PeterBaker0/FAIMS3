@@ -45,7 +45,6 @@ flowchart LR
 const FieldSpecList: FieldInfo<FullFieldProps & any>[] = [
   textFieldSpec,
   emailFieldSpec,
-  richTextFieldSpec,
   selectFieldSpec,
   takePhotoFieldSpec,
   fileUploaderFieldSpec,
@@ -396,3 +395,11 @@ const value = props.state.value?.data;
 const annotation = props.state.value?.annotation;
 const attachments = props.state.value?.attachments ?? [];
 ```
+
+## Widgets
+
+Read-only widgets are registered separately from fields. A widget is one
+folder plus one line in `library/forms/lib/widgets/builtin/index.ts` (or
+`custom/index.ts` for a fork). The designer chooser and settings editor
+are generated from the widget definition. See
+[Building a widget](./building-a-widget.md).

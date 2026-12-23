@@ -2,6 +2,14 @@
 
 This document will describe the necessary steps to migrate existing deployments through versions of FAIMS.
 
+## Display text widgets and notebook schema 1.1.0
+
+Notebook schema `1.1.0` replaces RichText fields with the Display text widget. The server migrates stored designs on startup.
+
+- Release the mobile app **before** upgrading the server. Once a notebook is migrated, an app that has not been updated does not recognise Display text. It shows a warning and an editable text box in its place.
+- Take a database backup before upgrading. After migration, an older API build detects the newer notebook marker at startup and skips migration.
+- Empty RichText columns disappear from CSV exports. Scripts that read columns by position could be affected. Widgets that have annotations or uncertainty notes keep those columns.
+
 ## Config consolidation: `NEW_CONDUCTOR_URL`, `web` env renames, and two-file AWS CDK config
 
 ### Conductor API (`NEW_CONDUCTOR_URL` removed)

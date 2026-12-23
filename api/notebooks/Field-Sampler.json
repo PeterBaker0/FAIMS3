@@ -363,6 +363,82 @@
           },
           "persistent": false
         },
+        "Display-Text": {
+          "component-namespace": "faims-widget",
+          "component-name": "DisplayText",
+          "type-returned": "faims-widget::None",
+          "component-parameters": {
+            "name": "Display-Text",
+            "label": "Display text",
+            "helperText": "",
+            "config": {
+              "content": "Widgets are read-only. This Display text block replaces the former RichText field."
+            },
+            "frame": {
+              "width": "full",
+              "align": "left",
+              "height": "auto",
+              "variant": "plain",
+              "showTitle": false,
+              "showInRecordView": true
+            }
+          }
+        },
+        "Compass-Widget": {
+          "component-namespace": "faims-widget",
+          "component-name": "Compass",
+          "type-returned": "faims-widget::None",
+          "component-parameters": {
+            "name": "Compass-Widget",
+            "label": "Compass",
+            "helperText": "Live device heading. This widget does not capture a value.",
+            "config": {
+              "dialSize": "medium",
+              "showReadout": true,
+              "precision": 0,
+              "northReference": "sensor"
+            },
+            "frame": {
+              "width": "full",
+              "align": "left",
+              "height": "auto",
+              "variant": "plain",
+              "showTitle": true,
+              "showInRecordView": false
+            }
+          }
+        },
+        "Overview-Map": {
+          "component-namespace": "faims-widget",
+          "component-name": "OverviewMap",
+          "type-returned": "faims-widget::None",
+          "component-parameters": {
+            "name": "Overview-Map",
+            "label": "Overview map",
+            "helperText": "Shows this record's captured locations.",
+            "config": {
+              "baseMap": "streets",
+              "showNotebookLayers": true,
+              "showThisRecord": true,
+              "otherRecords": "none",
+              "otherRecordFormIds": [],
+              "showDeviceLocation": true,
+              "interaction": "fullscreen-only",
+              "allowFullscreen": true,
+              "showLayersControl": false,
+              "initialView": "fit-content",
+              "zoom": 15
+            },
+            "frame": {
+              "width": "full",
+              "align": "left",
+              "height": "medium",
+              "variant": "outlined",
+              "showTitle": true,
+              "showInRecordView": true
+            }
+          }
+        },
         "Address": {
           "component-namespace": "faims-custom",
           "component-name": "AddressField",
@@ -409,12 +485,16 @@
             "QR",
             "Address"
           ]
+        },
+        "Main-Widgets": {
+          "label": "Widgets",
+          "fields": ["Display-Text", "Compass-Widget", "Overview-Map"]
         }
       },
       "viewsets": {
         "Main": {
           "label": "Main",
-          "views": ["Main-New-Section", "Main-Section2"],
+          "views": ["Main-New-Section", "Main-Section2", "Main-Widgets"],
           "hridField": "hridMain-New-Section"
         }
       },

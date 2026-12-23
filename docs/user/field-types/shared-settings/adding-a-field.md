@@ -49,7 +49,7 @@ The tab bar organises field types into nine categories:
 | **LOCATION**     | Take GPS Point, Map Field                                                                 |
 | **CHOICE**       | Select one, Select Multiple, Select Field (Hierarchical)                                  |
 | **RELATIONSHIP** | Related Records                                                                           |
-| **DISPLAY**      | Rich Text                                                                                 |
+| **DISPLAY**      | Display text, Compass, Overview map, Parent Field Value                                   |
 
 > **Note:** Not all tabs may be visible at once. If you see a **›**
 > arrow button on the right side of the tab bar, **click** it to scroll

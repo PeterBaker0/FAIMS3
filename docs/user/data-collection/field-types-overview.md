@@ -93,5 +93,7 @@ The **RELATIONSHIP** field type is for connecting records with other records in 
 
 - **[Templated String](../field-types/text-fields/templated-string.md)** — Auto-generates text from other fields using templates; required for human-readable record
   identifiers.
-- **[RichText](../field-types/display-fields/rich-text.md)** — Displays formatted instructional content
+- **[Display text](../field-types/display-fields/display-text.md)** — Displays formatted instructional content
   and headings within a form; does not capture data.
+- **[Compass](../field-types/display-fields/compass.md)** — Shows the device's live orientation; does not capture a bearing.
+- **[Overview map](../field-types/display-fields/overview-map.md)** — Embeds a map of this record and optionally other records; does not capture geometry.
