@@ -55,3 +55,4 @@ export {
 } from './expressionVocab';
 export * from './uiSpecProperties';
 export * from './computedOrder';
+export * from './widgets';

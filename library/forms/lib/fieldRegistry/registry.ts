@@ -31,6 +31,8 @@ import {
 } from './registryApi';
 import {FieldInfo} from './types';
 import {parentFieldDisplaySpec} from './fields/ParentFieldDisplay';
+import {listWidgets} from '../widgets/registry';
+import {toFieldInfo} from '../widgets/toFieldInfo';
 
 // Re-export the lookup API so existing `from './registry'` imports keep working.
 export {
@@ -128,6 +130,16 @@ for (const alias of LEGACY_FIELD_ALIASES) {
     buildRegistryKey({namespace: alias.namespace, name: alias.name}),
     alias.spec
   );
+}
+for (const widget of listWidgets()) {
+  const key = buildRegistryKey({
+    namespace: widget.namespace,
+    name: widget.name,
+  });
+  if (FIELD_REGISTRY.has(key)) {
+    throw new Error(`Duplicate widget registration: ${key}`);
+  }
+  FIELD_REGISTRY.set(key, toFieldInfo(widget));
 }
 
 /**

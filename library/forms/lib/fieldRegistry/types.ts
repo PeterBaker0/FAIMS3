@@ -7,6 +7,7 @@ import {
 import z from 'zod';
 import {FullFieldProps} from '../formModule/types';
 import {DataViewFieldRegistryEntry} from '../rendering/types';
+import type {WidgetDefinition} from '../widgets/types';
 
 /**
  * How a field's values behave in visibility conditions:
@@ -98,4 +99,9 @@ export interface FieldInfo<T extends FullFieldProps = FullFieldProps> {
    * packages share one implementation.
    */
   extractVocab?: FieldVocabExtractor;
+  /**
+   * When set, this registry entry is a read-only widget. `Field.tsx` and
+   * `DataView` render it through `WidgetHost` instead of the field component.
+   */
+  widget?: WidgetDefinition<any>;
 }

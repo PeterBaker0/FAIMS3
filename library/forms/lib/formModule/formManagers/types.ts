@@ -9,6 +9,7 @@ import z from 'zod';
 import type {IAutosuggestAddressService} from '../../addressAutosuggest/types';
 import {AutoIncrementService} from '../incrementer';
 import {MapConfig} from '../../components/maps/types';
+import type {WidgetRecordReader} from '../../widgets/contextTypes';
 
 export type {FieldVisibilityMap} from '@faims3/data-model';
 
@@ -182,6 +183,11 @@ export interface FullFormConfig extends BaseFormConfig {
   appName: string;
   /** Current active user identifier (for audit trails) */
   user: string;
+  /**
+   * Optional read-only record reader for widgets such as OverviewMap.
+   * Must apply the same permission filters as the record list.
+   */
+  widgetRecords?: WidgetRecordReader;
 }
 
 /**

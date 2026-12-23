@@ -4,6 +4,7 @@ export * from './addressAutosuggest/mapbox';
 export * from './addressAutosuggest/maptiler';
 export * from './formModule';
 export * from './fieldRegistry';
+export * from './widgets';
 export * from './rendering';
 export * from './components';
 export * from './logging';

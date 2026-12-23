@@ -18,7 +18,15 @@ import {
 } from '@mui/material';
 import React, {useMemo} from 'react';
 import {FORCE_IGNORED_FIELDS, getFieldInfo} from '../fieldRegistry/registryApi';
+import {ConditionValuesContext} from '../formModule/types';
 import {formDataExtractor} from '../utils';
+import {widgetShowsInRecordView} from '../widgets/params';
+import {
+  createStaticWidgetFormSource,
+  WidgetContextProvider,
+  type WidgetContextValue,
+} from '../widgets/WidgetContext';
+import {WidgetHost} from '../widgets/WidgetHost';
 import {DefaultRenderer} from './fields/fallback';
 import {EmptyResponsePlaceholder} from './fields/view';
 import {FieldDebugger} from './fields/view/specialised/util';
@@ -49,66 +57,115 @@ export const DataView: React.FC<DataViewProps> = props => {
     return viewMap;
   }, [props.uiSpecification]);
 
+  const conditionValues = useMemo(() => {
+    return buildConditionValues({
+      values: formDataExtractor({fullData: props.formData}),
+      context: props.context,
+    });
+  }, [props.formData, props.context]);
+
   const visibleFields = useMemo(() => {
     return currentlyVisibleFields({
       uiSpec: props.uiSpecification,
-      values: buildConditionValues({
-        values: formDataExtractor({fullData: props.formData}),
-        context: props.context,
-      }),
+      values: conditionValues,
       viewsetId: props.viewsetId,
     });
-  }, [props.uiSpecification, props.hydratedRecord, props.context]);
+  }, [props.uiSpecification, conditionValues]);
+
+  const formSource = useMemo(
+    () => createStaticWidgetFormSource(props.formData),
+    [props.formData]
+  );
+
+  const widgetContext: WidgetContextValue = useMemo(
+    () => ({
+      mode: 'view',
+      formId: props.viewsetId,
+      recordId: props.hydratedRecord._id,
+      uiSpec: props.uiSpecification,
+      form: formSource,
+      records: props.tools.widgetRecords,
+      getMapConfig: props.tools.getMapConfig,
+    }),
+    [
+      formSource,
+      props.hydratedRecord._id,
+      props.tools.getMapConfig,
+      props.tools.widgetRecords,
+      props.uiSpecification,
+      props.viewsetId,
+    ]
+  );
 
   return (
-    <Stack spacing={2} sx={{padding: 2}}>
-      {Array.from(fieldsByView.entries()).map(([viewId, sectionFields]) => {
-        // Filter for only visible fields
-        const visibleSectionFields = sectionFields.filter(f => {
-          // Find the name/namespace
-          const spec = props.uiSpecification.fields[f.name];
-          const {name, namespace} = {
-            name: spec['component-name'],
-            namespace: spec['component-namespace'],
-          };
+    <WidgetContextProvider value={widgetContext}>
+      <ConditionValuesContext.Provider value={conditionValues}>
+        <Stack spacing={2} sx={{padding: 2}}>
+          {Array.from(fieldsByView.entries()).map(([viewId, sectionFields]) => {
+            // Filter for only visible fields
+            const visibleSectionFields = sectionFields.filter(f => {
+              // Find the name/namespace
+              const spec = props.uiSpecification.fields[f.name];
+              const {name, namespace} = {
+                name: spec['component-name'],
+                namespace: spec['component-namespace'],
+              };
 
-          // Hide if necessary
-          if (
-            FORCE_IGNORED_FIELDS.find(
-              ignored =>
-                ignored.name === name && ignored.namespace === namespace
-            )
-          ) {
-            return false;
-          }
+              // Hide if necessary
+              if (
+                FORCE_IGNORED_FIELDS.find(
+                  ignored =>
+                    ignored.name === name && ignored.namespace === namespace
+                )
+              ) {
+                return false;
+              }
 
-          return visibleFields.includes(f.name);
-        });
+              if (!visibleFields.includes(f.name)) {
+                return false;
+              }
 
-        // Check if any fields in this section are actually visible (not hidden)
-        const hasVisibleContent = visibleSectionFields.some(field => {
-          // Check if field is hidden via component-parameters
-          const isHidden =
-            props.uiSpecification.fields[field.name]?.['component-parameters']
-              ?.hidden === true;
-          return !isHidden;
-        });
+              const {fieldInfo} = getFieldInfo({namespace, name});
+              if (
+                fieldInfo.widget &&
+                !widgetShowsInRecordView(
+                  fieldInfo.widget,
+                  spec['component-parameters'] as Record<string, unknown>
+                )
+              ) {
+                return false;
+              }
 
-        // Don't render the section if there's no visible content
-        if (!hasVisibleContent) {
-          return null;
-        }
+              return true;
+            });
 
-        return (
-          <DataViewSection
-            {...props}
-            viewId={viewId}
-            sectionFields={visibleSectionFields}
-            key={viewId}
-          ></DataViewSection>
-        );
-      })}
-    </Stack>
+            // Check if any fields in this section are actually visible (not hidden)
+            const hasVisibleContent = visibleSectionFields.some(field => {
+              // Check if field is hidden via component-parameters
+              const isHidden =
+                props.uiSpecification.fields[field.name]?.[
+                  'component-parameters'
+                ]?.hidden === true;
+              return !isHidden;
+            });
+
+            // Don't render the section if there's no visible content
+            if (!hasVisibleContent) {
+              return null;
+            }
+
+            return (
+              <DataViewSection
+                {...props}
+                viewId={viewId}
+                sectionFields={visibleSectionFields}
+                key={viewId}
+              />
+            );
+          })}
+        </Stack>
+      </ConditionValuesContext.Provider>
+    </WidgetContextProvider>
   );
 };
 
@@ -194,8 +251,10 @@ const DataViewSection: React.FC<DataViewSectionProps> = props => {
             // remember if we had to fall back for any field
             if (fallback) someFallback = true;
 
-            // Check if this field should span full width based on renderer attributes
-            const singleColumn = renderer?.attributes?.singleColumn === true;
+            // Widgets always span the full grid width.
+            const singleColumn =
+              fieldInfo?.widget !== undefined ||
+              renderer?.attributes?.singleColumn === true;
 
             return (
               <Box
@@ -317,50 +376,60 @@ const DataViewField: React.FC<DataViewFieldProps> = props => {
 
   if (isHidden) {
     return null;
-  } else {
-    // Return the custom renderer for this field
+  }
+
+  if (fieldInfo?.widget) {
     return (
-      <Box>
-        <Stack direction="column" spacing={0.5}>
-          <Typography
-            variant="subtitle2"
-            sx={{
-              fontWeight: 600,
-              color: 'text.secondary',
-              fontSize: '0.875rem',
-            }}
-          >
-            {uiLabel}{' '}
-            {fallback && <WarningAmberIcon fontSize="small" color="warning" />}
-          </Typography>
-          {debugContent}
-          {
-            // Note that we check here whether to bypass null checks
-          }
-          {!renderer?.attributes?.bypassNullChecks && isEmpty ? (
-            <EmptyResponsePlaceholder />
-          ) : FieldRenderer ? (
-            // Render the field with the appropriate renderer
-            <FieldRenderer
-              value={data}
-              attachments={attachments}
-              annotation={annotation}
-              config={renderConfig}
-              renderContext={rendererContext}
-            />
-          ) : (
-            // Or use default fallback
-            <DefaultRenderer
-              value={data}
-              attachments={attachments}
-              annotation={annotation}
-              config={renderConfig}
-              renderContext={rendererContext}
-            />
-          )}
-          {}
-        </Stack>
-      </Box>
+      <WidgetHost
+        fieldId={props.fieldInfo.name}
+        fieldSpec={fieldConfig}
+        widget={fieldInfo.widget}
+      />
     );
   }
+
+  // Return the custom renderer for this field
+  return (
+    <Box>
+      <Stack direction="column" spacing={0.5}>
+        <Typography
+          variant="subtitle2"
+          sx={{
+            fontWeight: 600,
+            color: 'text.secondary',
+            fontSize: '0.875rem',
+          }}
+        >
+          {uiLabel}{' '}
+          {fallback && <WarningAmberIcon fontSize="small" color="warning" />}
+        </Typography>
+        {debugContent}
+        {
+          // Note that we check here whether to bypass null checks
+        }
+        {!renderer?.attributes?.bypassNullChecks && isEmpty ? (
+          <EmptyResponsePlaceholder />
+        ) : FieldRenderer ? (
+          // Render the field with the appropriate renderer
+          <FieldRenderer
+            value={data}
+            attachments={attachments}
+            annotation={annotation}
+            config={renderConfig}
+            renderContext={rendererContext}
+          />
+        ) : (
+          // Or use default fallback
+          <DefaultRenderer
+            value={data}
+            attachments={attachments}
+            annotation={annotation}
+            config={renderConfig}
+            renderContext={rendererContext}
+          />
+        )}
+        {}
+      </Stack>
+    </Box>
+  );
 };

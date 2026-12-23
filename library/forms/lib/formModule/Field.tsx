@@ -10,6 +10,7 @@ import {Alert} from '@mui/material';
 import React, {useContext, useMemo} from 'react';
 import {getFieldInfo} from '../fieldRegistry/registry';
 import {logInfo} from '../logging';
+import {WidgetHost} from '../widgets/WidgetHost';
 import {FieldAnnotation} from './Annotation';
 import {FormManagerConfig, FullFormManagerConfig} from './formManagers/types';
 import {ConditionValuesContext, FaimsForm, FaimsFormFieldState} from './types';
@@ -56,6 +57,20 @@ export const Field = React.memo((props: FieldProps) => {
   // Rename here to prompt tsx it's a component
   const Component = fieldInfo?.component;
   const consumesConditionValues = fieldInfo?.consumesConditionValues === true;
+
+  // Widgets never go through TanStack `form.Field`: they have no value, no
+  // validation, no required marker and no annotation box.
+  if (fieldInfo?.widget) {
+    return (
+      <div id={getFieldId({fieldId: props.fieldId})}>
+        <WidgetHost
+          fieldId={props.fieldId}
+          fieldSpec={props.fieldSpec}
+          widget={fieldInfo.widget}
+        />
+      </div>
+    );
+  }
 
   return (
     <props.form.Field name={props.fieldSpec['component-parameters'].name}>

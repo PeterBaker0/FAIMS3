@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {UiSpecModel} from '@faims3/data-model';
-import {type ComponentProps} from 'react';
+import {type ComponentProps, useMemo} from 'react';
+import {
+  createTanStackWidgetFormSource,
+  WidgetContextProvider,
+  type WidgetContextValue,
+} from '../../widgets/WidgetContext';
 import {InlineSectionDisplay} from '../sections/InlineSections';
 import {TabbedSectionDisplay} from '../sections/TabbedSections';
 import {FaimsForm} from '../types';
@@ -38,8 +43,29 @@ export interface FormManagerProps extends ComponentProps<any> {
 export const FormManager = (props: FormManagerProps) => {
   const onCompleteHandler =
     props.config.mode === 'full' ? props.config.onCompleteHandler : undefined;
+
+  const formSource = useMemo(
+    () => createTanStackWidgetFormSource(props.form),
+    [props.form]
+  );
+
+  const widgetContext: WidgetContextValue = useMemo(
+    () => ({
+      mode: props.config.mode === 'full' ? 'edit' : 'preview',
+      formId: props.formName,
+      recordId:
+        props.config.mode === 'full' ? props.config.recordId : undefined,
+      uiSpec: props.uiSpec,
+      form: formSource,
+      records:
+        props.config.mode === 'full' ? props.config.widgetRecords : undefined,
+      getMapConfig: props.config.mapConfig,
+    }),
+    [formSource, props.config, props.formName, props.uiSpec]
+  );
+
   return (
-    <>
+    <WidgetContextProvider value={widgetContext}>
       {/* Render Inline (Vertical) Layout */}
       {props.config.layout === 'inline' && (
         <InlineSectionDisplay
@@ -65,6 +91,6 @@ export const FormManager = (props: FormManagerProps) => {
 
       {/* Debug display of current form state */}
       {props.debugMode && <FormStateDisplay form={props.form} />}
-    </>
+    </WidgetContextProvider>
   );
 };

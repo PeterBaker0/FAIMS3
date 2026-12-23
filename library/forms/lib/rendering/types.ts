@@ -10,6 +10,7 @@ import {
   RecordContext,
 } from '@faims3/data-model';
 import {MapConfig} from '../components/maps/types';
+import type {WidgetRecordReader} from '../widgets/contextTypes';
 
 export type DataViewTraceEntry = {
   // ID of the record
@@ -30,6 +31,11 @@ export type DataViewTools = {
   getDataEngine: () => DataEngine;
   getAttachmentService: () => IAttachmentService;
   getMapConfig: () => MapConfig;
+  /**
+   * Optional read-only record reader for widgets such as OverviewMap.
+   * Must apply the same permission filters as the record list.
+   */
+  widgetRecords?: WidgetRecordReader;
   // A react component which can be used to render an edit button in a
   // collapsible nested related record
   editRecordButtonComponent: React.FC<{recordId: string}>;
