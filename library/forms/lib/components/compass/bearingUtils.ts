@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {normalizeHeading} from '../../../components/maps/heading';
+import {normalizeHeading} from '../maps/heading';
 
 export const DEFAULT_BEARING_PRECISION = 0;
 export const MIN_BEARING_PRECISION = 0;

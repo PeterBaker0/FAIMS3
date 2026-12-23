@@ -7,3 +7,4 @@ export * from './ProgressBar';
 export * from './qrCodes';
 export * from './RecordDeleteConfirmDialog';
 export * from './RichText';
+export * from './compass';

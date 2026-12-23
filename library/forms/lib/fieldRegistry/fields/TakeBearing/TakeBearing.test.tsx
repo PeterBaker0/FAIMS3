@@ -54,7 +54,7 @@ import {
   formatBearingViewValue,
   parseManualBearing,
   roundBearing,
-} from './bearingUtils';
+} from '../../../components/compass/bearingUtils';
 
 type RenderParams = {
   precision?: number;

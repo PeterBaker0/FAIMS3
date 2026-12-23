@@ -73,14 +73,17 @@ import {
   bearingToCardinalLabel,
   formatBearing,
   formatBearingViewValue,
-  formatBearingWithCardinal,
   MAX_BEARING_PRECISION,
   MIN_BEARING_PRECISION,
   parseManualBearing,
   resolveBearingPrecision,
   roundBearing,
-} from './bearingUtils';
-import {BearingDirectionArrow, CompassDial} from './CompassDial';
+} from '../../../components/compass/bearingUtils';
+import {
+  BearingDirectionArrow,
+  CompassDial,
+} from '../../../components/compass/CompassDial';
+import {LiveCompassReadout} from '../../../components/compass/LiveCompassReadout';
 
 // ============================================================================
 // Types & Schema
@@ -202,43 +205,18 @@ const CompassCapturePanel = ({
   const roundedLiveHeading =
     headingDeg !== null ? roundBearing(headingDeg, precision) : null;
 
-  const referenceLabel =
-    reference === 'true'
-      ? 'True North'
-      : reference === 'magnetic'
-        ? 'Magnetic North'
-        : null;
-
   return (
     <Paper variant="outlined" sx={[statusCardSx, {p: 2.5}]}>
       <Stack spacing={2} sx={{alignItems: 'center'}}>
-        <CompassDial bearingDeg={headingDeg} size={152} animated />
-
-        <Box sx={{textAlign: 'center'}}>
-          {roundedLiveHeading !== null ? (
-            <>
-              <Typography
-                variant="h5"
-                component="div"
-                sx={{fontWeight: 700, fontVariantNumeric: 'tabular-nums'}}
-                data-testid="live-bearing-readout"
-              >
-                {formatBearingWithCardinal(roundedLiveHeading, precision)}
-              </Typography>
-              {referenceLabel && (
-                <Typography variant="caption" color="text.secondary">
-                  {referenceLabel}
-                </Typography>
-              )}
-            </>
-          ) : (
-            <Typography variant="body2" color="text.secondary">
-              {permissionPending || status === 'starting'
-                ? 'Starting compass…'
-                : 'Listening for compass bearing…'}
-            </Typography>
-          )}
-        </Box>
+        <LiveCompassReadout
+          headingDeg={headingDeg}
+          reference={reference}
+          status={status}
+          permissionPending={permissionPending}
+          precision={precision}
+          dialSize={152}
+          showReadout
+        />
 
         <Stack
           direction="row"

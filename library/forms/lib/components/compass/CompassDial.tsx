@@ -3,10 +3,7 @@
 import {Box} from '@mui/material';
 import {useTheme} from '@mui/material/styles';
 import {useEffect, useRef, useState} from 'react';
-import {
-  normalizeHeading,
-  signedHeadingDelta,
-} from '../../../components/maps/heading';
+import {normalizeHeading, signedHeadingDelta} from '../maps/heading';
 
 interface CompassDialProps {
   /** Current bearing in degrees (0 = North, clockwise), or null while waiting. */
