@@ -20,6 +20,12 @@ To add this widget, open the
 [ADD A FIELD dialog](../shared-settings/adding-a-field.md), navigate to the
 **DISPLAY** tab, and click the **Overview map** card.
 
+```{screenshot} field-types-design/overview-map-01-add-field.png
+:alt: Adding an Overview map widget from the DISPLAY tab
+:align: right
+:width: 100%
+```
+
 ## Configuring the Widget
 
 | Setting                  | What It Does                                                                                                                                                                                            |
@@ -35,6 +41,12 @@ To add this widget, open the
 | **Initial view**         | Fit plotted content, or centre on the device location.                                                                                                                                                  |
 | **Zoom**                 | Initial zoom from 1 to 20.                                                                                                                                                                              |
 | **Frame**                | Height defaults to medium. Auto height is not offered for this widget.                                                                                                                                  |
+
+```{screenshot} field-types-design/overview-map-02-configured.png
+:alt: Overview map widget settings and designer preview
+:align: right
+:width: 100%
+```
 
 In the designer preview the base map still appears, along with any
 geometry entered in the preview. Other records are not loaded there.

@@ -20,6 +20,12 @@ To add this widget, open the
 [ADD A FIELD dialog](../shared-settings/adding-a-field.md), navigate to the
 **DISPLAY** tab, and click the **Compass** card.
 
+```{screenshot} field-types-design/compass-01-add-field.png
+:alt: Adding a Compass widget from the DISPLAY tab
+:align: right
+:width: 100%
+```
+
 ## Configuring the Widget
 
 | Setting             | What It Does                                                                                                                                       |
@@ -29,6 +35,12 @@ To add this widget, open the
 | **Precision**       | Decimal places (`0`–`3`) on the readout.                                                                                                           |
 | **North reference** | Sensor north, or true north when a recent location is available. Without a location the reading stays magnetic and is labelled **Magnetic North**. |
 | **Frame**           | Width, alignment, height, chrome, title, and whether the widget appears in the record view. Compass is hidden in the record view by default.       |
+
+```{screenshot} field-types-design/compass-02-configured.png
+:alt: Compass widget settings and designer preview
+:align: right
+:width: 100%
+```
 
 iOS Safari needs a tap before it allows compass access. If the widget
 asks you to enable the compass, tap that button.
